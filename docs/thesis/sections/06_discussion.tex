@@ -21,7 +21,7 @@ Infine, EFSA / WHO GEMS fornisce una prospettiva preventiva sui controlli di lab
 \label{sec:disc_platforms}
 % ============================================================================
 
-L'implementazione parallela del progetto DashMe su tre piattaforme leader di mercato consente di valutare in modo empirico i compromessi architetturali tra Qlik Sense, Tableau e Microsoft Power BI rispetto ai principi di progettazione dimensionale e visiva~\citep{kimball2013,few2013,sharda2020}. La Tabella~\ref{tab:platform_comparison} sintetizza il confronto lungo cinque dimensioni tecniche e operative.
+L'implementazione parallela del progetto su tre piattaforme permette di confrontare i compromessi architetturali tra Qlik Sense, Tableau e Power BI rispetto alla modellazione dimensionale e alla visualizzazione (Tabella~\ref{tab:platform_comparison}).
 
 \begin{table}[htbp]
 \centering
@@ -61,11 +61,11 @@ Elevata scalabilità su $>2,4\text{Mln}$ di righe e governance rigorosa delle mi
 }
 \end{table}
 
-Dal confronto emergono implicazioni progettuali chiare per la scelta dello strumento in contesti di \textit{Risk Management} e sorveglianza regolatoria:
+In sintesi, la scelta dello strumento riflette il trade-off tra tre esigenze operative:
 \begin{itemize}
-    \item \textbf{Esplorazione associativa contro interrogazione gerarchica}: il motore QIX di Qlik Sense si rivela particolarmente efficace nell'analisi di tracciabilità e geopolitica RASFF perché preserva visivamente tanto i valori associati quanto quelli esclusi da una selezione, facilitando la scoperta rapida di corridoi anomali (come l'auto-notifica intra-UE rispetto ai gateway extra-UE). Per contro, l'assenza di una fase di tipizzazione e validazione rigida analoga a Power Query rende lo script di caricamento più vulnerabile a irregolarità sintattiche dei file testuali grezzi.
-    \item \textbf{Espressività visiva contro manutenibilità semantica}: Tableau offre la maggiore agilità nella composizione di dashboard dense e ad alto impatto comunicativo (come la sequenza di tre viste complementari sui richiami FDA, capace di bilanciare conteggi distinti \texttt{CNTD(ID Evento)} sulle mappe e volumi di prodotto sulle cause). Tuttavia, la comodità di implementare la tassonomia direttamente nei campi calcolati del workbook espone il modello a fragilità di manutenzione --- quali la collisione cromatica su \texttt{\#529ee0} o i conflitti tra sottostringhe --- quando le regole non vengono incapsulate in una pipeline ETL separata.
-    \item \textbf{Scalabilità colonnare, DAX e AI descrittiva}: Power BI dimostra la superiore tenuta architetturale su volumi superiori ai due milioni di righe, grazie alla separazione netta tra preparazione dei dati in Power Query M, modellazione a stella in VertiPaq~\citep{kimball2013} e definizione centralizzata delle misure DAX (fondamentale per escludere i 3.330 valori nulli dal denominatore del tasso di positività). L'integrazione nativa di \textit{Decomposition Tree} e \textit{Key Influencers} riduce inoltre la distanza tra Business Intelligence descrittiva e analisi diagnostica automatizzata~\citep{sharda2020}, permettendo al decisore non solo di osservare la positività media, ma di isolarne istantaneamente i moltiplicatori statistici (2,53x) e i segmenti ad alta incidenza (fino al 72,9\%).
+    \item \textbf{Esplorazione associativa (Qlik Sense)}: il motore QIX preserva i valori esclusi dalle selezioni, risultando efficace per tracciabilità e flussi di rete, ma richiede attenzione alla pulizia sintattica in ingestione.
+    \item \textbf{Espressività visiva vs manutenibilità (Tableau)}: offre la maggiore rapidità nella composizione di dashboard articolate, ma l'inserimento di logiche lessicali e cromatiche direttamente nel workbook espone il modello a collisioni se non incapsulate in una pipeline ETL dedicata.
+    \item \textbf{Scalabilità e governance semantica (Power BI)}: gestisce in modo rigoroso oltre due milioni di righe separando ETL in Power Query M, schema a stella in VertiPaq e misure DAX centralizzate, integrando inoltre componenti di diagnostica statistica (\textit{Decomposition Tree}, \textit{Key Influencers}).
 \end{itemize}
 
 % ============================================================================
@@ -90,30 +90,30 @@ Le evidenze suggeriscono quattro priorità operative per i responsabili di proge
 \label{sec:disc_limits}
 % ============================================================================
 
-Un'interpretazione rigorosa dei risultati richiede di esplicitare le criticità di qualità del dato, di modellazione e di resa visiva emerse durante la validazione tecnica delle tre suite analitiche:
+L'interpretazione dei risultati deve tenere conto dei seguenti limiti tecnici e di qualità dei dati emersi nei tre moduli:
 
 \begin{itemize}
-    \item \textbf{Limiti del modulo Qlik Sense / RASFF}:
+    \item \textbf{Qlik Sense / RASFF}:
     \begin{enumerate}
-        \item \textit{Fragilità di parsing CSV}: l'ingestione del file \texttt{RASFF\_window.csv} ha evidenziato 4 righe malformate contenenti doppi apici non gestiti nel campo testuale \texttt{subject}, determinandone l'esclusione in fase di caricamento (11.787 notifiche validate su 11.788 record grezzi).
-        \item \textit{Residui di mancata classificazione}: nella treemap dei Top 15 contaminanti specifici della Dashboard~3 permangono 139 occorrenze etichettate con il segnaposto \texttt{-} (dato non classificato o assente al 14\textdegree{} posto).
-        \item \textit{Asimmetria tra legenda e serie visualizzate}: il grafico multi-linea sulla stagionalità mensile espone in legenda 8 famiglie di pericolo a fronte delle sole 5 famiglie prevalenti effettivamente tracciate in ciascun mese.
-        \item \textit{Concentrazione diacronica}: oltre il 98,8\% delle notifiche valide si concentra nella finestra 2020--2025, mentre la scarsa densità campionaria del periodo 2012--2019 produce oscillazioni estreme (0\%--100\%) della \textit{\% Rischio Grave} prive di stabilità statistica.
+        \item \textit{Parsing CSV}: 4 righe su 11.788 sono state escluse per doppi apici non gestiti nel campo \texttt{subject} (11.787 notifiche valide).
+        \item \textit{Valori non classificati}: nella graduatoria dei Top 15 contaminanti permangono 139 occorrenze con segnaposto \texttt{-}.
+        \item \textit{Legenda stagionalità}: il grafico mensile mostra 8 famiglie in legenda ma traccia le sole 5 prevalenti per ciascun mese.
+        \item \textit{Concentrazione temporale}: oltre il 98,8\% delle notifiche ricade nel periodo 2020--2025; i rari record del 2012--2019 rendono instabile la \textit{\% Rischio Grave}.
     \end{enumerate}
 
-    \item \textbf{Limiti del modulo Tableau / FDA}:
+    \item \textbf{Tableau / FDA}:
     \begin{enumerate}
-        \item \textit{Ampiezza delle classi residuali da parsing testuale}: la classificazione tramite espressioni condizionali su testo libero genera categorie residuali molto ampie, pari al 58,05\% per \texttt{Altro} in \texttt{Categoria Ragione di Richiamo} (60.681 prodotti su 104.537), al 72,26\% per \texttt{Altro / Non specificato} in \texttt{Tipo Packaging} e al 92,60\% per \texttt{Temperatura Ambiente / Altro} in \texttt{Modalità Conservazione}.
-        \item \textit{Collisione lessicale ``peanut''/``nut'' negli allergeni}: nella logica di conteggio di \texttt{Dettaglio Allergene} e \texttt{Numero Allergeni Coinvolti}, la verifica simultanea delle sottostringhe \texttt{"peanut"} e \texttt{"nut"} fa sì che ogni menzione di arachide attivi entrambi i flag, dirottando 1.046 richiami mono-allergene da arachidi (su 1.600 menzioni complessive) nella bolla \textit{Più Allergeni Contemporaneamente} (2.766) ed eliminando visivamente la bolla autonoma delle arachidi.
-        \item \textit{Collisione cromatica nella Dashboard~3}: la condivisione del medesimo codice colore azzurro (\texttt{\#529ee0}) tra \textit{adulterazioni farmaci} e \textit{Salmonella} nella vista dedicata al packaging può indurre letture visive fuorvianti della barra \textit{Vetro / Bottiglia / Barattolo} (in realtà dominata al 74,4\% da adulterazioni farmacologiche).
-        \item \textit{Residua frammentazione anagrafica multi-sito}: nonostante la normalizzazione operata in \texttt{Ragione Sociale (Pulita)}, l'operatore \textit{Medline Industries LP} rimane suddiviso nella Top 15 tra \textit{Medline Industries LP - Northfield} (822 prodotti) e \textit{Medline Industries LP} (557 prodotti), anziché risultare consolidato in un unico gruppo da 1.379 prodotti.
+        \item \textit{Ampiezza delle classi residuali}: le regole lessicali lasciano ampie quote non classificate (\texttt{Altro}: 58,05\% in \texttt{Categoria Ragione di Richiamo}; 72,26\% in \texttt{Tipo Packaging}; 92,60\% in \texttt{Modalità Conservazione}).
+        \item \textit{Collisione lessicale sugli allergeni}: la verifica simultanea di \texttt{"peanut"} e \texttt{"nut"} sposta 1.046 richiami mono-allergene da arachidi in \textit{Più Allergeni Contemporaneamente}, occultando la bolla dedicata.
+        \item \textit{Collisione cromatica in Dashboard~3}: la condivisione del codice \texttt{\#529ee0} tra \textit{adulterazioni farmaci} e \textit{Salmonella} può indurre letture errate sulla barra \textit{Vetro / Bottiglia}.
+        \item \textit{Frammentazione anagrafica}: \textit{Medline Industries LP - Northfield} (822 prodotti) e \textit{Medline Industries LP} (557) restano separate nella Top 15.
     \end{enumerate}
 
-    \item \textbf{Limiti del modulo Power BI / EFSA-WHO}:
+    \item \textbf{Power BI / EFSA-WHO}:
     \begin{enumerate}
-        \item \textit{Eterogeneità metrologica (\texttt{UnitID = 1}) sul P95}: nel calcolo del 95\textdegree{} percentile delle concentrazioni positive in Dashboard~1, l'inclusione di record con \texttt{UnitID = 1} non convertiti in $\mu\text{g/kg}$ distorce verso l'alto la dimensione della bolla riferita alla \textit{Francia}.
-        \item \textit{Impatto della classe \texttt{Non Specificato (Other)} e dei valori nulli}: il dataset contiene 702.718 righe prive di analita specifico (escluse dal filtro di pagina nella sola Dashboard~2) e 3.330 record con \texttt{ResultValue} nullo (esclusi dal denominatore delle misure di positività), determinando basi statistiche differenti tra le pagine (39,63\% globale, 43,44\% nazionale e 36,96\% sul sottoinsieme identificato).
-        \item \textit{Bias di campionamento mirato}: i tassi di positività elevati osservati in alcuni Paesi --- quali i Paesi nordici (68\%--85\%), l'\textit{Ucraina} prossima al 100\% su volumi ridotti o la \textit{Svizzera} identificata con moltiplicatore 2,53x nei \textit{Key Influencers} --- riflettono piani di sorveglianza mirati su matrici critiche e non vanno interpretati come stime di prevalenza casuale sull'intero mercato alimentare.
-        \item \textit{Disallineamento di versioning tra esportazioni e modello}: l'introduzione del campo \texttt{Gruppo Alimentare (breve)} nel file \texttt{.pbix} al commit \texttt{c693e38} comporta un lieve disallineamento nominale rispetto alle etichette estese presenti nel precedente artefatto esportato (\texttt{docs/\-PowerBI/\-dash1\_2.pdf}).
+        \item \textit{Eterogeneità metrologica (\texttt{UnitID = 1})}: la mancata conversione in $\mu\text{g/kg}$ di alcuni record distorce verso l'alto il 95\textdegree{} percentile della \textit{Francia} in Dashboard~1.
+        \item \textit{Basi statistiche differenti}: l'esclusione delle 702.718 righe \texttt{Other} in Dashboard~2 e dei 3.330 \texttt{ResultValue} nulli dal denominatore genera tassi di positività su perimetri diversi (39,63\% globale, 43,44\% nazionale, 36,96\% identificato).
+        \item \textit{Bias di campionamento mirato}: tassi elevati come quelli dei Paesi nordici (68\%--85\%), dell'\textit{Ucraina} ($\approx 100\%$) o della \textit{Svizzera} (2,53x nei \textit{Key Influencers}) riflettono piani mirati su matrici critiche e non stime di prevalenza casuale.
+        \item \textit{Disallineamento export/modello}: il campo \texttt{Gruppo Alimentare (breve)} introdotto nel \texttt{.pbix} al commit \texttt{c693e38} non è riflesso nelle etichette estese dell'esportazione precedente (\texttt{docs/\-PowerBI/\-dash1\_2.pdf}).
     \end{enumerate}
 \end{itemize}

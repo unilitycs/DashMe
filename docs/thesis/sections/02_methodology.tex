@@ -54,7 +54,7 @@ L'ispezione del file sorgente ha rilevato doppi apici con escape \texttt{\textba
 % TODO: correggere con con dati corretti.
 
 \subsection{Caricamento in Qlik}
-Per evitare la denormalizzazione piatta dei campi multivalore, il motore associativo di Qlik Cloud \citep{qlik_docs} adotta una struttura stellata centrata su \texttt{[Notifiche]} (\texttt{NotificationID = Text(reference)}), affiancata da tabelle ponte \texttt{1:N} generate con \texttt{SubField()}: \texttt{[Bridge\_Origin]} per i Paesi di provenienza, \texttt{[Bridge\_Hazards]} per la separazione di \texttt{SostanzaContaminante} e \texttt{CategoriaPericolo} via \texttt{TextBetween(..., '\{', '\}')}, e la tabella dedicata a \texttt{PaeseDestinazione}. L'aggregazione su \texttt{Count(DISTINCT NotificationID)} previene doppi conteggi nei KPI; completano lo script le seguenti operazioni. \\ 
+Per evitare la denormalizzazione piatta dei campi multivalore, il motore associativo di Qlik Cloud \citep{qlik_docs} adotta una struttura stellata centrata su \texttt{[Notifiche]} (\texttt{NotificationID = Text(reference)}), affiancata da tabelle ponte \texttt{1:N} generate con \texttt{SubField()}: \texttt{[Bridge\_Origin]} per i Paesi di provenienza, \texttt{[Bridge\_Hazards]} per la separazione di \texttt{SostanzaContaminante} e \texttt{CategoriaPericolo} via \texttt{TextBetween(..., '\{', '\}')}, e \texttt{[Bridge\_Distribution]} per \texttt{PaeseDestinazione}. La Figura~\ref{fig:qlik_data_model} mostra lo schema associativo implementato in Qlik Cloud. L'aggregazione su \texttt{Count(DISTINCT NotificationID)} previene doppi conteggi nei KPI; completano lo script le seguenti operazioni. \\ 
 \begin{enumerate}
     \item \textbf{Localizzazione dei domini}: traduzione in italiano di \texttt{LivelloRischio}, \texttt{TipoNotifica}, \texttt{TipoProdotto}, \texttt{Categoria Alimento} e dei nomi nazionali; \\
     \item \textbf{Separazione geospaziale}: distinzione tra l'attributo descrittivo \texttt{PaeseOrigine} (\texttt{"Origine sconosciuta"} per i casi non attribuiti) e il campo cartografico \texttt{PaeseOrigine\_Geometria} (impostato a \texttt{Null} per evitare geocodifiche errate); \\
@@ -62,12 +62,81 @@ Per evitare la denormalizzazione piatta dei campi multivalore, il motore associa
     \item \textbf{Set Analysis}: definizione degli indicatori \texttt{\% Allarmi Immediati}, \texttt{\% Rischio Grave}, \texttt{Bloccate in Dogana}, \texttt{Distribuite a Scaffale} e \texttt{Richieste Follow-Up}. \\
 \end{enumerate}
 
+\begin{figure}[htbp]
+  \centering
+  \definecolor{qlikHeader}{RGB}{242,202,138}
+  \definecolor{qlikBorder}{RGB}{216,162,88}
+  \definecolor{qlikLine}{RGB}{228,170,84}
+  \newcommand{\QlikTable}[7]{%
+    \def\qlikN{1}%
+    \foreach \qfield [count=\qc from 2] in {#7} {\xdef\qlikN{\qc}}%
+    \pgfmathsetmacro{\qlikHhdr}{0.56}%
+    \pgfmathsetmacro{\qlikHrow}{0.43}%
+    \pgfmathsetmacro{\qlikHftr}{0.16}%
+    \pgfmathsetmacro{\qlikHtot}{\qlikHhdr + \qlikN * \qlikHrow + \qlikHftr}%
+    \pgfmathsetmacro{\qlikYtop}{#3 + \qlikHhdr + 0.5 * \qlikHrow}%
+    \pgfmathsetmacro{\qlikYbot}{\qlikYtop - \qlikHtot}%
+    \pgfmathsetmacro{\qlikXend}{#2 + #4}%
+    \fill[black!10, rounded corners=3.5pt]
+      ({#2 + 0.05}, {\qlikYtop - 0.05}) rectangle ({\qlikXend + 0.05}, {\qlikYbot - 0.05});
+    \fill[white, rounded corners=3.5pt]
+      (#2, \qlikYtop) rectangle (\qlikXend, \qlikYbot);
+    \begin{scope}
+      \clip[rounded corners=3.5pt] (#2, \qlikYtop) rectangle (\qlikXend, \qlikYbot);
+      \fill[qlikHeader] (#2, \qlikYtop) rectangle (\qlikXend, {\qlikYtop - \qlikHhdr});
+      \draw[qlikBorder, line width=0.45pt]
+        (#2, {\qlikYtop - \qlikHhdr}) -- (\qlikXend, {\qlikYtop - \qlikHhdr});
+      \node[anchor=west, font=\sffamily\bfseries\footnotesize, text=black!85, inner sep=0pt]
+        at ({#2 + 0.16}, {\qlikYtop - 0.5 * \qlikHhdr}) {#5};
+      \draw[black!15, line width=0.35pt]
+        (#2, {\qlikYtop - \qlikHhdr - \qlikHrow}) -- (\qlikXend, {\qlikYtop - \qlikHhdr - \qlikHrow});
+      \node[anchor=west, font=\sffamily\footnotesize, text=black!85, inner sep=0pt]
+        at ({#2 + 0.16}, {#3}) {#6\hspace{0.45em}{\scriptsize\color{black!55}\faKey}};
+      \foreach \qfield [count=\qi from 2] in {#7} {%
+        \pgfmathsetmacro{\qlikYrow}{\qlikYtop - \qlikHhdr - (\qi - 0.5) * \qlikHrow}%
+        \pgfmathsetmacro{\qlikYdiv}{\qlikYtop - \qlikHhdr - \qi * \qlikHrow}%
+        \draw[black!15, line width=0.35pt] (#2, \qlikYdiv) -- (\qlikXend, \qlikYdiv);
+        \node[anchor=west, font=\sffamily\footnotesize, text=black!85, inner sep=0pt]
+          at ({#2 + 0.16}, {\qlikYrow}) {\qfield};
+      }%
+    \end{scope}
+    \draw[qlikBorder, line width=0.75pt, rounded corners=3.5pt]
+      (#2, \qlikYtop) rectangle (\qlikXend, \qlikYbot);
+    \coordinate (#1-keyL) at (#2, #3);
+    \coordinate (#1-keyR) at (\qlikXend, #3);
+  }%
+  \begin{tikzpicture}
+    \QlikTable{Notifiche}{0.0}{0.0}{3.4}{Notifiche}{NotificationID}{%
+      CategoriaProdotto,TipoProdotto,OggettoAllerta,DataNotifica,Anno,Mese,AnnoMese,PaeseNotificante,TipoNotifica,LivelloRischio%
+    }
+    \QlikTable{BridgeOrigin}{6.45}{2.48}{4.1}{Bridge\_Origin}{NotificationID}{%
+      PaeseOrigine,PaeseOrigine\_Geometria%
+    }
+    \QlikTable{BridgeDistribution}{11.05}{0.0}{4.6}{Bridge\_Distribution}{NotificationID}{%
+      PaeseDestinazione,PaeseDestinazione\_Geometria%
+    }
+    \QlikTable{BridgeHazards}{6.45}{-3.44}{4.1}{Bridge\_Hazards}{NotificationID}{%
+      CategoriaPericolo,SostanzaContaminante,QualificaPericolo%
+    }
+
+    \coordinate (hub) at (6.2, 0.0);
+    \draw[qlikLine, line width=1.15pt] (Notifiche-keyR) -- (BridgeDistribution-keyL);
+    \draw[qlikLine, line width=1.15pt] (BridgeOrigin-keyL) -| (hub) |- (BridgeHazards-keyL);
+    \fill[qlikLine] (hub) circle (2.2pt);
+    \foreach \pt in {Notifiche-keyR, BridgeOrigin-keyL, BridgeDistribution-keyL, BridgeHazards-keyL} {%
+      \fill[qlikLine] (\pt) circle (1.7pt);
+    }%
+  \end{tikzpicture}
+  \caption{Modello associativo dei dati in Qlik Cloud: la tabella centrale dei fatti \texttt{Notifiche} è collegata tramite la chiave \texttt{NotificationID} (relazioni \texttt{1:N}) alle tre tabelle ponte \texttt{Bridge\_Origin}, \texttt{Bridge\_Distribution} e \texttt{Bridge\_Hazards}.}
+  \label{fig:qlik_data_model}
+\end{figure}
+
 % ============================================================================
 \section{Pipeline Tableau e Feature Engineering sui Richiami FDA}
 \label{sec:method_tableau}
 % ============================================================================
 
-Il secondo modulo analizza i richiami della \textit{U.S. Food and Drug Administration} (FDA) da \texttt{data/recalls.xlsx} \citep{fda_recalls_portal,tableau_docs}: 104.537 righe (ciascuna associata a un \texttt{Product ID} univoco) su 17 colonne nel periodo 08/06/2012--09/10/2026, corrispondenti a 37.848 \texttt{Event ID} distinti (media di 2,76 prodotti per evento) e 10.276 stabilimenti \texttt{FEI Number}. Sul piano geografico copre 57 Paesi (94,83\% USA, 5,17\% extra-USA), normalizzati sul territorio statunitense in 53 entità statali e territoriali valide.
+Il secondo modulo analizza i richiami della \textit{U.S. Food and Drug Administration} (FDA) \citep{fda_recalls_portal,tableau_docs}, con 104.537 righe (ciascuna associata a un \texttt{Product ID} univoco) su 17 colonne nel periodo 08/06/2012--09/10/2026, corrispondenti a 37.848 \texttt{Event ID} distinti (media di 2,76 prodotti per evento) e 10.276 stabilimenti \texttt{FEI Number}. Sul piano geografico copre 57 Paesi (94,83\% USA, 5,17\% extra-USA), normalizzati sul territorio statunitense in 53 entità statali e territoriali.
 
 \subsection{Dizionario Dati del Tracciato Sorgente FDA}
 Sebbene il foglio \texttt{data/recalls.xlsx} non presenti celle tecnicamente vuote, i campi geografici e testuali contengono segnaposti (\texttt{"-"}, \texttt{"Unknown"}, \texttt{"N/A"}). La Tabella~\ref{tab:fda_data_dictionary} documenta le 17 colonne originali e il loro impiego in Tableau.

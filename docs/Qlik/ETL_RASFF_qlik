@@ -1,0 +1,609 @@
+ /// ===================================================================
+    /// RASFF - Script di caricamento (versione semplificata e corretta)
+    ///
+    /// Cosa fa:
+    ///   1. Legge il CSV sorgente (anche i record con \" e formattazioni complesse)
+    ///   2. Traduce in italiano gli attributi con dizionari ESATTI (ApplyMap)
+    ///   3. Spacchetta gli attributi multivalore nelle sole 3 tabelle ponte essenziali:
+    ///      - Bridge_Distribution
+    ///      - Bridge_Origin
+    ///      - Bridge_Hazards
+    ///   4. Si allinea perfettamente con i nomi dei campi della sezione automatica di Qlik
+    /// ===================================================================
+
+    SET AutoCreateGeoField = 0;   // Disabilita generazione automatica ridondante dei campi geo
+
+    // Mesi in italiano: Month() / Date(...,'MMMM') useranno questi nomi
+    SET MonthNames     = 'gen;feb;mar;apr;mag;giu;lug;ago;set;ott;nov;dic';
+    SET LongMonthNames = 'Gennaio;Febbraio;Marzo;Aprile;Maggio;Giugno;Luglio;Agosto;Settembre;Ottobre;Novembre;Dicembre';
+
+    SET vDataFile      = 'lib://DataFiles/RASFF_window.csv';
+
+
+    /// ===================================================================
+    /// 1. DIZIONARI DI TRADUZIONE (completi: coprono tutti i valori del CSV)
+    /// ===================================================================
+
+    Map_Rischio:
+    MAPPING LOAD * INLINE [
+        EN | IT
+        serious | Grave
+        not serious | Non grave
+        potentially serious | Potenzialmente grave
+        potential risk | Rischio potenziale
+        no risk | Nessun rischio
+        undecided | Non deciso
+    ] (delimiter is '|', no quotes);
+
+    Map_TipoNotifica:
+    MAPPING LOAD * INLINE [
+        EN | IT
+        alert notification | Notifica di allerta
+        information notification for attention | Informazione per attenzione
+        information notification for follow-up | Informazione per follow-up
+        border rejection notification | Respingimento al confine
+    ] (delimiter is '|', no quotes);
+
+    Map_TipoProdotto:
+    MAPPING LOAD * INLINE [
+        EN | IT
+        food | Alimenti
+        feed | Mangimi
+        food contact material | Materiali a contatto con alimenti (MOCA)
+        animals | Animali vivi
+        other | Altro
+    ] (delimiter is '|', no quotes);
+
+    Map_CategoriaProdotto:
+    MAPPING LOAD * INLINE [
+        EN | IT
+        fruits and vegetables | Frutta e verdura
+        poultry meat and poultry meat products | Pollame e derivati
+        nuts, nut products and seeds | Frutta secca e semi
+        herbs and spices | Erbe e spezie
+        cereals and bakery products | Cereali e da forno
+        meat and meat products (other than poultry) | Carni non avicole
+        feed materials | Mangimi semplici
+        fish and fish products | Pesce e prodotti ittici
+        dietetic foods, food supplements and fortified foods | Integratori e dietetici
+        food contact materials | Materiali MOCA
+        other food product / mixed | Alimenti misti / altri
+        milk and milk products | Latte e derivati
+        confectionery | Prodotti dolciari
+        bivalve molluscs and products thereof | Molluschi bivalvi
+        cocoa and cocoa preparations, coffee and tea | Cacao, caffè e tè
+        prepared dishes and snacks | Piatti pronti e snack
+        fats and oils | Grassi e oli
+        crustaceans and products thereof | Crostacei e derivati
+        pet food | Alimenti per animali
+        soups, broths, sauces and condiments | Zuppe e salse
+        food additives and flavourings | Additivi e aromi
+        non-alcoholic beverages | Bevande analcoliche
+        compound feeds | Mangimi composti
+        eggs and egg products | Uova e ovoprodotti
+        cephalopods and products thereof | Cefalopodi e derivati
+        honey and royal jelly | Miele e pappa reale
+        feed additives | Additivi per mangimi
+        alcoholic beverages | Bevande alcoliche
+        ices and desserts | Gelati e dessert
+        animal by-products | Sottoprodotti animali
+        feed premixtures | Premiscele mangimi
+        natural mineral waters | Acque minerali
+        water for human consumption (other) | Acqua potabile (altra)
+        gastropods | Gasteropodi
+        wine | Vino
+        live animals | Animali vivi
+        plant protection products | Prodotti fitosanitari
+    ] (delimiter is '|', no quotes);
+
+    Map_CategoriaPericolo:
+    MAPPING LOAD * INLINE [
+        EN | IT
+        pathogenic micro-organisms | Microrganismi patogeni
+        pesticide residues | Residui di pesticidi
+        mycotoxins | Micotossine
+        heavy metals | Metalli pesanti
+        composition | Composizione non conf.
+        migration | Migrazione sostanze
+        allergens | Allergeni non dich.
+        food additives and flavourings | Additivi e aromi
+        environmental pollutants | Inquinanti ambientali
+        natural toxins (other) | Tossine naturali
+        biological contaminants | Contaminanti biologici
+        industrial contaminants | Contam. industriali
+        non-pathogenic micro-organisms | Microorg. non patogeni
+        novel food | Novel Food
+        residues of veterinary medicinal products | Farmaci veterinari
+        foreign bodies | Corpi estranei
+        chemical contamination (other) | Contaminaz. chimica
+        organoleptic aspects | Difetti organolettici
+        labelling absent/incomplete/incorrect | Etichettatura errata
+        parasitic infestation | Infestaz. parassiti
+        not determined (other) | Non determinato
+        genetically modified | OGM non autorizzati
+        adulteration / fraud | Frodi e adulterazioni
+        radiation | Radiazioni
+        TSEs | Encefalopatie (TSE)
+        feed additives | Additivi per mangimi
+        GMO / novel food | OGM / Novel food
+        packaging defective / incorrect | Difetti imballaggio
+    ] (delimiter is '|', no quotes);
+
+    Map_Qualifica:
+    MAPPING LOAD * INLINE [
+        EN | IT
+        unauthorised substance | sostanza non autorizzata
+        migration | migrazione
+        too high content | contenuto troppo elevato
+        undeclared | non dichiarato
+        unauthorised | non autorizzato
+        unauthorized | non autorizzato
+        high content | alto contenuto
+        unauthorised novel food ingredient | ingrediente novel food non autorizzato
+        high count | carica elevata
+        presence | presenza
+        high level | livello elevato
+        too high count | carica troppo elevata
+        residue level above MRL | residui sopra il limite LMR
+        infested with | infestato da
+        traces | tracce
+        parasitic infestation with | infestazione parassitaria da
+        unauthorised colour | colorante non autorizzato
+        prohibited substance | sostanza vietata
+        illegal | illegale
+        increasing migration | migrazione crescente
+        incorrect | non corretto
+        too high intake | assunzione troppo elevata
+        improperly declared | dichiarato in modo improprio
+        suspicion | sospetto
+        unlabelled | non etichettato
+        insufficient | insufficiente
+        unauthorised feed additive | additivo per mangimi non autorizzato
+        too high level | livello troppo elevato
+        risk | rischio
+        absence | assenza
+        enteropathogenic | enteropatogeno
+        contaminated with | contaminato da
+        unsafe | non sicuro
+        unidentified | non identificato
+        potentially pathogenic | potenzialmente patogeno
+        used in the preparation of | usato nella preparazione di
+        unauthorised food additive | additivo alimentare non autorizzato
+        risk of overdosage | rischio di sovradosaggio
+        high | elevato
+        high number | numero elevato
+        too high dosage | dosaggio troppo elevato
+        too low content | contenuto troppo basso
+        in an unauthorised facility | in stabilimento non autorizzato
+        unauthorised in | non autorizzato in
+        no definition | nessuna definizione
+    ] (delimiter is '|', no quotes);
+
+    Map_Sostanza:
+    MAPPING LOAD * INLINE [
+        EN | IT
+        ethylene oxide | Ossido di etilene
+        cadmium | Cadmio
+        mercury | Mercurio
+        lead | Piombo
+        arsenic | Arsenico
+        aluminium | Alluminio
+        nickel | Nichel
+        cobalt | Cobalto
+        iodine | Iodio
+        aflatoxin b1 | Aflatossina B1
+        aflatoxins b1 | Aflatossina B1
+        aflatoxin total | Aflatossine totali
+        aflatoxin | Aflatossine
+        ochratoxin a | Ocratossina A
+        pyrrolizidine alkaloids | Alcaloidi pirrolizidinici
+        primary aromatic amines | Ammine arom. primarie
+        sulphite | Solfiti
+        mineral oil | Oli minerali
+        histamine | Istamina
+        glycidyl esters | Esteri del glicidolo
+        gluten | Glutine
+        cyanide | Cianuro
+        acrylamide | Acrilammide
+        peanut | Arachidi
+        mustard | Senape
+        soya | Soia
+        milk ingredient | Ingrediente lattiero
+        genetically modified | Geneticamente modificato (OGM)
+        formaldehyde | Formaldeide
+        melamine | Melammina
+        dioxins | Diossine
+        foreign body | Corpo estraneo
+        labelling | Etichettatura
+        moulds | Muffe
+        trans fatty acids | Acidi grassi trans
+        pesticide residues | Residui di pesticidi
+        novel food | Novel food
+        novel food ingredient | Ingrediente novel food
+        chlorate | Clorato
+        benzo(a)pyrene | Benzo(a)pirene
+        acetamiprid | Acetamiprid
+        chlorpyrifos | Chlorpyrifos
+        e220- sulfur dioxide | E220 - anidride solforosa
+        tetrahydrocanabinol (thc) | Tetraidrocannabinolo (THC)
+        cannabidiol (cbd) | Cannabidiolo (CBD)
+        polycyclic aromatic hydrocarbons sum of | Idrocarburi policiclici aromatici (somma)
+        ragweed (ambrosia spp.) seeds | Semi di ambrosia
+        escherichia coli shigatoxin-producing | Escherichia coli (STEC)
+        e.coli | Escherichia coli
+        escherichia coli | Escherichia coli
+        3-monochlor-1,2-propanediol (3-mcpd) | 3-monocloropropandiolo (3-MCPD)
+        2-chloroethanol | 2-cloroetanolo
+        salmonella spp. | Salmonella spp.
+        salmonella spp | Salmonella spp.
+        salmonella | Salmonella
+    ] (delimiter is '|', no quotes);
+
+    Map_Paesi:
+    MAPPING LOAD * INLINE [
+        EN | IT
+        Afghanistan | Afghanistan
+        Albania | Albania
+        Algeria | Algeria
+        Andorra | Andorra
+        Angola | Angola
+        Argentina | Argentina
+        Armenia | Armenia
+        Aruba | Aruba
+        Australia | Australia
+        Austria | Austria
+        Azerbaijan | Azerbaigian
+        Bahamas | Bahamas
+        Bahrain | Bahrein
+        Bangladesh | Bangladesh
+        Barbados | Barbados
+        Belarus | Bielorussia
+        Belgium | Belgio
+        Benin | Benin
+        Bermuda | Bermuda
+        Bolivia | Bolivia
+        Bonaire | Bonaire
+        Bosnia and Herzegovina | Bosnia ed Erzegovina
+        Brazil | Brasile
+        British Virgin Islands | Isole Vergini Britanniche
+        Brunei | Brunei
+        Bulgaria | Bulgaria
+        Burkina Faso | Burkina Faso
+        Burundi | Burundi
+        Cabo Verde | Capo Verde
+        Cambodia | Cambogia
+        Cameroon | Camerun
+        Canada | Canada
+        Cayman Islands | Isole Cayman
+        Central African Republic | Repubblica Centrafricana
+        Chad | Ciad
+        Chile | Cile
+        China | Cina
+        Colombia | Colombia
+        Comoros | Comore
+        Congo | Congo
+        Costa Rica | Costa Rica
+        Croatia | Croazia
+        Cuba | Cuba
+        Curaçao | Curaçao
+        Cyprus | Cipro
+        Czechia | Cechia
+        Côte d'Ivoire | Costa d'Avorio
+        Democratic Republic of the Congo | Repubblica Democratica del Congo
+        Denmark | Danimarca
+        Djibouti | Gibuti
+        Dominican Republic | Repubblica Dominicana
+        EFSA Member | Membro EFSA
+        EFTA Surveillance Authority | Autorità di vigilanza EFTA
+        Ecuador | Ecuador
+        Egypt | Egitto
+        Equatorial Guinea | Guinea Equatoriale
+        Eritrea | Eritrea
+        Estonia | Estonia
+        Eswatini | Eswatini
+        Ethiopia | Etiopia
+        European Commission | Commissione Europea
+        Falkland Islands | Isole Falkland
+        Faroe Islands | Isole Faroe
+        Finland | Finlandia
+        France | Francia
+        French Guiana | Guyana Francese
+        French Polynesia | Polinesia Francese
+        Gabon | Gabon
+        Gambia | Gambia
+        Georgia | Georgia
+        Germany | Germania
+        Ghana | Ghana
+        Gibraltar | Gibilterra
+        Greece | Grecia
+        Greenland | Groenlandia
+        Grenada | Grenada
+        Guadeloupe | Guadalupa
+        Guatemala | Guatemala
+        Guernsey | Guernsey
+        Guinea | Guinea
+        Guinea-Bissau | Guinea-Bissau
+        Guyana | Guyana
+        Haiti | Haiti
+        Honduras | Honduras
+        Hong Kong | Hong Kong
+        Hungary | Ungheria
+        INFOSAN | INFOSAN
+        Iceland | Islanda
+        India | India
+        Indonesia | Indonesia
+        Iran | Iran
+        Iraq | Iraq
+        Ireland | Irlanda
+        Isle of Man | Isola di Man
+        Israel | Israele
+        Italy | Italia
+        Jamaica | Giamaica
+        Japan | Giappone
+        Jersey | Jersey
+        Jordan | Giordania
+        Kazakhstan | Kazakistan
+        Kenya | Kenya
+        Kosovo | Kosovo
+        Kuwait | Kuwait
+        Kyrgyzstan | Kirghizistan
+        Laos | Laos
+        Latvia | Lettonia
+        Lebanon | Libano
+        Liberia | Liberia
+        Libya | Libia
+        Liechtenstein | Liechtenstein
+        Lithuania | Lituania
+        Luxembourg | Lussemburgo
+        Macao | Macao
+        Madagascar | Madagascar
+        Malawi | Malawi
+        Malaysia | Malesia
+        Maldives | Maldive
+        Mali | Mali
+        Malta | Malta
+        Marshall Islands | Isole Marshall
+        Martinique | Martinica
+        Mauritania | Mauritania
+        Mauritius | Mauritius
+        Mayotte | Mayotte
+        Mexico | Messico
+        Moldova | Moldavia
+        Monaco | Monaco
+        Mongolia | Mongolia
+        Montenegro | Montenegro
+        Morocco | Marocco
+        Mozambique | Mozambico
+        Myanmar | Myanmar
+        Namibia | Namibia
+        Nepal | Nepal
+        Netherlands | Paesi Bassi
+        New Caledonia | Nuova Caledonia
+        New Zealand | Nuova Zelanda
+        Nicaragua | Nicaragua
+        Niger | Niger
+        Nigeria | Nigeria
+        Norway | Norvegia
+        Oman | Oman
+        Pakistan | Pakistan
+        Panama | Panama
+        Papua New Guinea | Papua Nuova Guinea
+        Paraguay | Paraguay
+        Peru | Perù
+        Philippines | Filippine
+        Poland | Polonia
+        Portugal | Portogallo
+        Puerto Rico | Porto Rico
+        Qatar | Qatar
+        Republic of North Macedonia | Macedonia del Nord
+        Romania | Romania
+        Russia | Russia
+        Rwanda | Ruanda
+        Réunion | Riunione
+        Saint Barthélemy | Saint-Barthélemy
+        Saint Martin | Saint-Martin
+        Saint Pierre and Miquelon | Saint-Pierre e Miquelon
+        Saint Vincent and the Grenadines | Saint Vincent e Grenadine
+        San Marino | San Marino
+        Saudi Arabia | Arabia Saudita
+        Senegal | Senegal
+        Serbia | Serbia
+        Serbia and Montenegro | Serbia e Montenegro
+        Seychelles | Seychelles
+        Sierra Leone | Sierra Leone
+        Singapore | Singapore
+        Sint Eustatius and Saba | Sint Eustatius e Saba
+        Sint Maarten | Sint Maarten
+        Slovakia | Slovacchia
+        Slovenia | Slovenia
+        Somalia | Somalia
+        South Africa | Sudafrica
+        South Korea | Corea del Sud
+        Spain | Spagna
+        Sri Lanka | Sri Lanka
+        Sudan | Sudan
+        Suriname | Suriname
+        Sweden | Svezia
+        Switzerland | Svizzera
+        Syria | Siria
+        São Tomé and Príncipe | São Tomé e Príncipe
+        Taiwan | Taiwan
+        Tajikistan | Tagikistan
+        Tanzania | Tanzania
+        Thailand | Thailandia
+        Togo | Togo
+        Tunisia | Tunisia
+        Turkmenistan | Turkmenistan
+        Turks and Caicos Islands | Isole Turks e Caicos
+        Türkiye | Turchia
+        Uganda | Uganda
+        Ukraine | Ucraina
+        United Arab Emirates | Emirati Arabi Uniti
+        United Kingdom | Regno Unito
+        United Kingdom (Northern Ireland) | Regno Unito (Irlanda del Nord)
+        United States | Stati Uniti
+        Uruguay | Uruguay
+        Uzbekistan | Uzbekistan
+        Vatican City | Città del Vaticano
+        Venezuela | Venezuela
+        Vietnam | Vietnam
+        Wallis and Futuna | Wallis e Futuna
+        West Bank and Gaza Strip | Cisgiordania e Striscia di Gaza
+        Zambia | Zambia
+        Zimbabwe | Zimbabwe
+        unknown origin | Origine sconosciuta
+        Åland Islands | Isole Åland
+    ] (delimiter is '|', no quotes);
+
+    // Normalizzazione entità geografiche per il motore cartografico (APCL)
+    Map_Paesi_Geometria:
+    MAPPING LOAD * INLINE [
+        EN | GEO
+        United Kingdom (Northern Ireland) | United Kingdom
+        West Bank and Gaza Strip | Palestine
+        Sint Eustatius and Saba | Netherlands
+    ] (delimiter is '|', no quotes);
+
+
+    /// ===================================================================
+    /// 2. LETTURA RIGHE GREZZE E PARSING ROBUSTO
+    ///    Risolve il problema dei caratteri speciali e apici interni (\")
+    ///    Normalizza il separatore ',' tra virgolette in Chr(254) (carattere singolo)
+    ///    garantendo che SubField estragga le colonne con precisione al 100%.
+    /// ===================================================================
+    
+    [Raw]:
+    LOAD
+        Replace(Replace(_inner, '\"', Chr(39)), '","', Chr(254)) AS _riga_pulita;
+    LOAD
+        Mid(_riga, 2, Len(_riga) - 2) AS _inner;
+    LOAD
+        PurgeChar(@1, Chr(13) & Chr(10)) AS _riga
+    FROM [$(vDataFile)]
+    (txt, utf8, no labels, delimiter is '¦', no quotes, no eof)
+    WHERE Left(@1, 1) = '"';
+    
+    
+    /// ===================================================================
+    /// 3. TABELLA PRINCIPALE (FATTI)
+    ///    Contiene esattamente i campi previsti dal modello Qlik.
+    ///    I campi temporanei _distribution, _origin, _hazards servono solo
+    ///    per popolare le 3 tabelle ponte e vengono eliminati subito dopo.
+    /// ===================================================================
+    
+    [Notifiche]:
+    LOAD
+        NotificationID,
+        ApplyMap('Map_CategoriaProdotto', _cat,         _cat)         AS CategoriaProdotto,
+        ApplyMap('Map_TipoProdotto',      _type,        _type)        AS TipoProdotto,
+        _subject                                                      AS OggettoAllerta,
+        Date(Floor(_data), 'DD/MM/YYYY')                              AS DataNotifica,
+        Year(_data)                                                   AS Anno,
+        Dual(Date(_data, 'MMMM'), Num(Month(_data)))                  AS Mese,
+        Date(MonthStart(_data), 'YYYY-MM')                            AS AnnoMese,
+        ApplyMap('Map_Paesi',             _notif,       _notif)       AS PaeseNotificante,
+        ApplyMap('Map_TipoNotifica',      _class,       _class)       AS TipoNotifica,
+        ApplyMap('Map_Rischio',           _risk,        _risk)        AS LivelloRischio,
+        _distribution,
+        _origin,
+        _hazards;
+    
+    LOAD
+        SubField(_riga_pulita, Chr(254), 1)                                            AS NotificationID,
+        SubField(_riga_pulita, Chr(254), 2)                                            AS _cat,
+        SubField(_riga_pulita, Chr(254), 3)                                            AS _type,
+        SubField(_riga_pulita, Chr(254), 4)                                            AS _subject,
+        Timestamp#(SubField(_riga_pulita, Chr(254), 5), 'DD-MM-YYYY hh:mm:ss')         AS _data,
+        SubField(_riga_pulita, Chr(254), 6)                                            AS _notif,
+        SubField(_riga_pulita, Chr(254), 7)                                            AS _class,
+        SubField(_riga_pulita, Chr(254), 8)                                            AS _risk,
+        SubField(_riga_pulita, Chr(254), 9)                                            AS _distribution,
+        SubField(_riga_pulita, Chr(254), 13)                                           AS _origin,
+        SubField(_riga_pulita, Chr(254), 14)                                           AS _hazards
+    RESIDENT [Raw];
+    
+    DROP TABLE [Raw];
+    
+    
+    /// ===================================================================
+    /// 4. TABELLE PONTE GEOGRAFICHE ESSENZIALI (Distribuzione e Origine)
+    ///    Risolto l'abuso di bridge: mantenute solo le 2 dimensioni geografiche
+    ///    a reale valore analitico (Destinazione e Origine).
+    ///    I nomi dei campi corrispondono esattamente a quelli generati da Qlik.
+    /// ===================================================================
+    
+    [Bridge_Distribution]:
+    LOAD DISTINCT
+        NotificationID,
+        ApplyMap('Map_Paesi', _paese, _paese)                                                   AS PaeseDestinazione,
+        If(_paese = 'unknown origin', Null(), ApplyMap('Map_Paesi_Geometria', _paese, _paese)) AS PaeseDestinazione_Geometria;
+    LOAD
+        NotificationID,
+        Trim(SubField(_distribution, ','))    AS _paese
+    RESIDENT [Notifiche]
+    WHERE Len(Trim(_distribution)) > 0;
+    
+    [Bridge_Origin]:
+    LOAD DISTINCT
+        NotificationID,
+        ApplyMap('Map_Paesi', _paese, _paese)                                                   AS PaeseOrigine,
+        If(_paese = 'unknown origin', Null(), ApplyMap('Map_Paesi_Geometria', _paese, _paese)) AS PaeseOrigine_Geometria;
+    LOAD
+        NotificationID,
+        Trim(SubField(_origin, ','))          AS _paese
+    RESIDENT [Notifiche]
+    WHERE Len(Trim(_origin)) > 0;
+    
+    
+    /// ===================================================================
+    /// 5. TABELLA PONTE PERICOLI
+    ///    Formato originale: sostanza qualifica - {categoria}, sostanza2 ...
+    ///    Isola sostanza e qualifica con Left/Mid evitando troncamenti errati.
+    /// ===================================================================
+    
+    [Bridge_Hazards]:
+    LOAD
+        NotificationID,
+        ApplyMap('Map_CategoriaPericolo', _cat,          _cat)   AS CategoriaPericolo,
+        ApplyMap('Map_Sostanza',          Lower(_sost),  _sost)  AS SostanzaContaminante,
+        ApplyMap('Map_Qualifica',         _qual,         _qual)  AS QualificaPericolo
+    WHERE Len(Trim(_sost)) > 0 AND _sost <> '-' AND _cat <> '-';
+    
+    LOAD
+        NotificationID,
+        _cat,
+        If(Index(_left, '  ') > 0, Trim(Left(_left, Index(_left, '  ') - 1)), Trim(_left)) AS _sost,
+        If(Index(_left, '  ') > 0, Trim(Mid(_left, Index(_left, '  ') + 2)), '')          AS _qual;
+    
+    LOAD
+        NotificationID,
+        If(Index(_tok, '{') > 0, Trim(PurgeChar(SubField(_tok, '{', 2), '}')),
+           'Non specificata')                                                    AS _cat,
+        // toglie il " -" finale che precede la {categoria}
+        Trim(Replace(Replace(Trim(SubField(_tok, '{', 1)) & '§', ' -§', ''), '§', '')) AS _left;
+
+    LOAD
+        NotificationID,
+        SubField(Replace(_hazards, '},', '}¦'), '¦') AS _tok
+    RESIDENT [Notifiche]
+    WHERE Len(Trim(_hazards)) > 0;
+
+
+    /// ===================================================================
+    /// 6. PULIZIA FINALE DEI CAMPI TEMPORANEI
+    ///    Elimina i campi tecnici usati per popolare le tabelle ponte,
+    ///    lasciando in [Notifiche] solo i campi ufficiali del data model.
+    /// ===================================================================
+
+    DROP FIELDS _distribution, _origin, _hazards FROM [Notifiche];
+
+
+    /// ===================================================================
+    /// 7. SALVATAGGIO (STORE)
+    ///    Esporta le tabelle pulite su CSV
+    /// ===================================================================
+
+    STORE [Notifiche]           INTO [lib://DataFiles/Notifiche.csv]           (txt);
+    STORE [Bridge_Distribution] INTO [lib://DataFiles/Bridge_Distribution.csv] (txt);
+    STORE [Bridge_Origin]       INTO [lib://DataFiles/Bridge_Origin.csv]       (txt);
+    STORE [Bridge_Hazards]      INTO [lib://DataFiles/Bridge_Hazards.csv]      (txt);

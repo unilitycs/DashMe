@@ -129,11 +129,11 @@ Sul piano semantico, la pipeline applica quattro interventi: (i)~la localizzazio
 Il secondo modulo analizza i richiami della \textit{U.S. Food and Drug Administration} (FDA) \citep{fda_recalls_portal,tableau_docs}, dove ciascun record è associato ad un \texttt{Product ID} univoco, con 17 colonne nel periodo considerato (08/06/2012--09/10/2026). Sul piano geografico copre 57 Paesi, normalizzati sul territorio statunitense in 53 entità statali e territoriali.
 
 \subsection{Dizionario Dati del Tracciato Sorgente FDA}
-La Tabella~\ref{tab:fda_data_dictionary} documenta le 17 colonne originali del file \texttt{data/recalls.xlsx}, riportando il ruolo assunto in Tableau e il significato di ciascun campo; la gestione dei valori segnaposto, le scelte di granularità e le trasformazioni ETL sono descritte nelle sottosezioni successive.
+La Tabella~\ref{tab:fda_data_dictionary} documenta le 17 colonne originali del file \texttt{data/recalls.xlsx}, riportando il ruolo assunto in Tableau e il significato di ciascun campo.
 
 \begin{table}[htbp]
 \centering
-\caption{Dizionario dati delle 17 colonne originali del dataset FDA (\texttt{recalls.xlsx}, 104.537 record).}
+
 \label{tab:fda_data_dictionary}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -162,6 +162,7 @@ La Tabella~\ref{tab:fda_data_dictionary} documenta le 17 colonne originali del f
 \texttt{Recall Details} & Testo (URL) & Collegamento alla scheda tecnica ufficiale sul portale \texttt{accessdata.fda.gov}. \\
 \bottomrule
 \end{tabularx}
+\caption{Dizionario dati delle 17 colonne originali del dataset FDA (\texttt{recalls.xlsx}, 104.537 record).}
 \end{table}
 
 \subsection{Tassonomia dei 14 Campi Calcolati}

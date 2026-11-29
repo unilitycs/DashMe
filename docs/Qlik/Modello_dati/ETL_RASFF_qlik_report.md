@@ -1,6 +1,6 @@
 # Report Tecnico ETL: Script di Caricamento Qlik Cloud per il Dataset RASFF
 
-**Script analizzato:** [`ETL_RASFF_qlik`](file:///Users/serenastefano/Documents/UNIVERSITA/UNIVPM_ANCONA/Magistrale/Primo_anno/Project%20Management%20e%20Business%20Intelligence/Progetto/DashMe/docs/Qlik/ETL_RASFF_qlik) (609 righe)  
+**Script analizzato:** `ETL_RASFF_qlik` (609 righe)  
 **Sorgente dati:** `lib://DataFiles/RASFF_window.csv` (14 colonne originali del sistema europeo RASFF)  
 **Output prodotti:** `Notifiche.csv`, `Bridge_Distribution.csv`, `Bridge_Origin.csv`, `Bridge_Hazards.csv`
 
@@ -8,7 +8,7 @@
 
 ## 1. Panoramica Generale
 
-Lo script [`ETL_RASFF_qlik`](file:///Users/serenastefano/Documents/UNIVERSITA/UNIVPM_ANCONA/Magistrale/Primo_anno/Project%20Management%20e%20Business%20Intelligence/Progetto/DashMe/docs/Qlik/ETL_RASFF_qlik) implementa la pipeline **ETL (Extract, Transform, Load)** su **Qlik Cloud** per trasformare il file CSV grezzo delle allerte alimentari europee (`RASFF_window.csv`) in un modello dati associativo pulito, normalizzato in lingua italiana e privo di ridondanze, salvando infine le tabelle risultanti su file CSV separati.
+Lo script `ETL_RASFF_qlik` implementa la pipeline **ETL (Extract, Transform, Load)** su **Qlik Cloud** per trasformare il file CSV grezzo delle allerte alimentari europee (`RASFF_window.csv`) in un modello dati associativo pulito, normalizzato in lingua italiana e privo di ridondanze, salvando infine le tabelle risultanti su file CSV separati.
 
 Le quattro operazioni principali svolte dallo script sono:
 1. **Lettura e parsing robusto del CSV sorgente** (gestione di caratteri speciali, ritorni a capo e doppi apici escaped `\"` che causerebbero slittamenti di colonna nel parser standard).
@@ -172,7 +172,7 @@ La tabella dei fatti `[Notifiche]` viene popolata tramite un preceding load a 2 
 
 ### Mappatura completa delle 14 colonne del CSV sorgente
 
-*(I nomi delle colonne originali del tracciato `RASFF_window.csv` seguono il dizionario dati documentato in [`02_methodology.tex`](file:///Users/serenastefano/Documents/UNIVERSITA/UNIVPM_ANCONA/Magistrale/Primo_anno/Project%20Management%20e%20Business%20Intelligence/Progetto/DashMe/docs/thesis/sections/02_methodology.tex#L24-L40).)*
+*(I nomi delle colonne originali del tracciato `RASFF_window.csv` seguono il dizionario dati documentato in `02_methodology.tex`.)*
 
 | Pos. CSV | Colonna originale | Campo temporaneo | Campo finale in `[Notifiche]` | Trasformazione applicata nello script |
 |---:|---|---|---|---|

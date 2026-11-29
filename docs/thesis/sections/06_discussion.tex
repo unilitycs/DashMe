@@ -95,7 +95,7 @@ L'interpretazione dei risultati deve tenere conto dei seguenti limiti tecnici e 
 \begin{itemize}
     \item \textbf{Qlik Sense / RASFF}:
     \begin{enumerate}
-        \item \textit{Parsing CSV}: 4 righe su 11.788 sono state escluse per doppi apici non gestiti nel campo \texttt{subject} (11.787 notifiche valide).
+        \item \textit{Parsing CSV e tipizzazione della chiave}: il file contiene 11.788 notifiche distinte, ma 4 righe presentano doppi apici con escape \texttt{\textbackslash"} in \texttt{subject} (causando slittamenti di colonna senza gestione dell'escape) e l'interpretazione numerica di \texttt{reference} prima di \texttt{Text()} fa collidere \texttt{2025.1021} e \texttt{2025.10210}, riducendo a 11.787 il conteggio distinto in Qlik.
         \item \textit{Valori non classificati}: nella graduatoria dei Top 15 contaminanti permangono 139 occorrenze con segnaposto \texttt{-}.
         \item \textit{Legenda stagionalità}: il grafico mensile mostra 8 famiglie in legenda ma traccia le sole 5 prevalenti per ciascun mese.
         \item \textit{Concentrazione temporale}: oltre il 98,8\% delle notifiche ricade nel periodo 2020--2025; i rari record del 2012--2019 rendono instabile la \textit{\% Rischio Grave}.

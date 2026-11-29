@@ -1,14 +1,21 @@
 \chapter{Metodologia, Architetture Dati e Progettazione Visiva}
 \label{chap:methodology}
 
-L'architettura del progetto adotta, per ciascun dataset, il paradigma di modellazione ed estrazione più aderente alla struttura della fonte; i tre moduli condividono i criteri di pulizia, la normalizzazione linguistica in italiano e l'impostazione visiva.
+L'architettura del progetto adotta, per ciascun dataset, il paradigma di modellazione ed estrazione più aderente alla struttura del proprio dataset sorgente; sono stati usati criteri condivisi di pulizia del dato, normalizzazione linguistica in italiano e progettazione visiva.
 
 % ============================================================================
 \section{Pipeline ETL Qlik Cloud e RASFF}
 \label{sec:method_qlik}
 % ============================================================================
 
-Il primo modulo analizza il dataset RASFF (\texttt{RASFF\_window.csv}) \citep{rasff_portal}, composto da 11.788 record grezzi su 14 colonne nell'arco temporale 24/01/2012--31/12/2025. La Tabella~\ref{tab:rasff_data_dictionary} ne sintetizza la struttura e il trattamento nello script Qlik Cloud.
+
+La prima analisi è stata eseguita sul dataset RASFF \citep{rasff_portal}, dove i dati originali sono formati da 11.788 record descritti da 14 colonne: \texttt{reference}, \texttt{category}, \texttt{type}, \texttt{subject}, \texttt{date}, \texttt{notifying\_country}, \texttt{classification}, \texttt{risk\_decision}, \texttt{distribution}, \texttt{forAttention}, \texttt{forFollowUp}, \texttt{operator}, \texttt{origin} e \texttt{hazards}. L'arco temporale considerato si estende dal 24/01/2012 al 31/12/2025.
+
+% \subsection{Dizionario Dati RASFF}
+\noindent
+La Tabella~\ref{tab:rasff_data_dictionary} descrive nel dettaglio i 14 campi originali del file \texttt{RASFF\_window.csv}, riportando il ruolo assunto nel modello associativo di Qlik Cloud ed il processo ETL seguito.
+
+% Il primo modulo analizza il dataset RASFF (\texttt{RASFF\_window.csv}) \citep{rasff_portal}, composto da 11.788 record su 14 colonne nell'arco temporale 24/01/2012--31/12/2025. La Tabella~\ref{tab:rasff_data_dictionary} nè sintetizza la struttura e il trattamento nello script Qlik Cloud.
 
 \begin{table}[H]
 \centering
@@ -25,14 +32,14 @@ Il primo modulo analizza il dataset RASFF (\texttt{RASFF\_window.csv}) \citep{ra
 \texttt{reference} & Chiave primaria (\texttt{NotificationID}) & Codice univoco della notifica (\texttt{ANNO.NUMERO}, es.\ \texttt{2025.10488}); aggregato via \texttt{Count(DISTINCT)} per evitare doppi conteggi. \\
 \texttt{category} & Dimensione (\texttt{Categoria Alimento}) & Sottocategoria merceologica del prodotto segnalato (37 classi distinte, es.\ \textit{herbs and spices}), tradotta in italiano. \\
 \texttt{type} & Dimensione (\texttt{TipoProdotto}) & Macro-comparto regolatorio: \textit{food} (10.502), \textit{feed} (842), \textit{food contact material} (437), \textit{animals} (4) e \textit{other} (3). \\
-\texttt{subject} & Testo descrittivo & Titolo sintetico di prodotto, contaminante e origine; 4 righe presentano doppi apici non gestiti che causano slittamento di colonna. \\
+\texttt{subject} & Testo descrittivo & Titolo sintetico di prodotto, contaminante e origine; 4 righe presentano doppi apici con escape \texttt{\textbackslash"} non gestito da parser CSV standard. \\
 \texttt{date} & Timestamp & Data e ora di notifica (\texttt{DD-MM-YYYY HH:MM:SS}, 24/01/2012--31/12/2025), base per \texttt{Anno} e \texttt{Mese}. \\
-\texttt{notifying\_country} & Dimensione geo (\texttt{PaeseNotificante}) & Stato membro UE/EFTA o ente segnalante (30 entità valide dopo il trattamento delle 4 righe CSV corrotte). \\
-\texttt{classification} & Dimensione (\texttt{TipoNotifica}) & Classe procedurale: \textit{alert notification} (5.132), \textit{information notification for attention} (3.498), \textit{information notification for follow-up} (1.863), \textit{border rejection notification} (1.291). \\
-\texttt{risk\_decision} & Dimensione (\texttt{LivelloRischio}) & Gravità clinica: \textit{serious} (7.842), \textit{not serious} (1.628), \textit{potentially serious} (1.261), \textit{potential risk} (959) e \textit{no risk} (94). \\
+\texttt{notifying\_country} & Dimensione geo (\texttt{PaeseNotificante}) & Stato membro UE/EFTA o ente segnalante (30 entità valide dopo il trattamento delle 4 righe con escape \texttt{\textbackslash"}). \\
+\texttt{classification} & Dimensione (\texttt{TipoNotifica}) & Classe procedurale: \textit{alert notification} (5.133), \textit{information notification for attention} (3.500), \textit{information notification for follow-up} (1.864), \textit{border rejection notification} (1.291). \\
+\texttt{risk\_decision} & Dimensione (\texttt{LivelloRischio}) & Gravità clinica: \textit{serious} (7.845), \textit{not serious} (1.628), \textit{potentially serious} (1.262), \textit{potential risk} (959) e \textit{no risk} (94). \\
 \texttt{distribution} & Lista CSV $\to$ Bridge (\texttt{PaeseDestinazione}) & Elenco degli Stati destinatari della partita distribuita, normalizzato in tabella ponte \texttt{1:N}. \\
 \texttt{forAttention} & Lista CSV $\to$ Bridge & Paesi o reti (es.\ INFOSAN) informati per presa visione senza richiesta di azione immediata (3.572 righe vuote). \\
-\texttt{forFollowUp} & Lista CSV $\to$ Bridge & Stati cui è richiesta una verifica di tracciabilità o seguito istruttorio (4.376 righe vuote). \\
+\texttt{forFollowUp} & Lista CSV $\to$ Bridge & Stati cui è richiesta una verifica di tracciabilità o seguito istruttorio (4.377 righe vuote). \\
 \texttt{operator} & Lista CSV $\to$ Bridge & Paesi di sede degli operatori coinvolti lungo la catena di fornitura. \\
 \texttt{origin} & Lista CSV $\to$ \texttt{[Bridge\_Origin]} & Paese/i di origine della partita (141 entità valide), separato in \texttt{PaeseOrigine} e \texttt{PaeseOrigine\_Geometria}. \\
 \texttt{hazards} & Lista strutturata $\to$ \texttt{[Bridge\_Hazards]} & Elenco pericoli con famiglia tra graffe \texttt{\{...\}}, scomposto con \texttt{SubField()} e \texttt{TextBetween()} (con \texttt{WildMatch} per \textit{Salmonella spp.}). \\
@@ -40,17 +47,19 @@ Il primo modulo analizza il dataset RASFF (\texttt{RASFF\_window.csv}) \citep{ra
 \end{tabularx}
 \end{table}
 
-\subsection{Profilazione Qualitativa e Modello Associativo}
-L'ispezione del file sorgente ha rilevato doppi apici non gestiti in \texttt{subject} su 4 righe, che provocavano uno slittamento di colonna verso \texttt{notifying\_country} generando false entità nazionali. La correzione in fase di caricamento consolida 11.787 notifiche distinte, 30 entità notificanti (27 Stati UE, Paesi EFTA e Commissione Europea) e 141 Paesi di origine.
+% \subsection{Profilazione Qualitativa e Modello Associativo}
+\subsection{Gestione delle Anomalie}
+L'ispezione del file sorgente ha rilevato doppi apici con escape \texttt{\textbackslash"} in \texttt{subject} su 4 righe, che in assenza di gestione dell'escape provocavano uno slittamento di colonna verso \texttt{notifying\_country} generando false entità nazionali. La correzione in fase di caricamento consolida tutte le 11.788 notifiche distinte del tracciato, 30 entità notificanti (27 Stati UE, Paesi EFTA e Commissione Europea) e 141 Paesi di origine. 
 
-Per evitare la denormalizzazione piatta dei campi multivalore, il motore associativo di Qlik Cloud \citep{qlik_docs} adotta una struttura stellata centrata su \texttt{[Notifiche]} (\texttt{NotificationID = Text(reference)}), affiancata da tabelle ponte \texttt{1:N} generate con \texttt{SubField()}: \texttt{[Bridge\_Origin]} per i Paesi di provenienza, \texttt{[Bridge\_Hazards]} per la separazione di \texttt{SostanzaContaminante} e \texttt{CategoriaPericolo} via \texttt{TextBetween(..., '\{', '\}')}, e la tabella dedicata a \texttt{PaeseDestinazione}. L'aggregazione su \texttt{Count(DISTINCT NotificationID)} previene doppi conteggi nei KPI.
+% TODO: correggere con con dati corretti.
 
-Completano lo script quattro interventi principali:
+\subsection{Caricamento in Qlik}
+Per evitare la denormalizzazione piatta dei campi multivalore, il motore associativo di Qlik Cloud \citep{qlik_docs} adotta una struttura stellata centrata su \texttt{[Notifiche]} (\texttt{NotificationID = Text(reference)}), affiancata da tabelle ponte \texttt{1:N} generate con \texttt{SubField()}: \texttt{[Bridge\_Origin]} per i Paesi di provenienza, \texttt{[Bridge\_Hazards]} per la separazione di \texttt{SostanzaContaminante} e \texttt{CategoriaPericolo} via \texttt{TextBetween(..., '\{', '\}')}, e la tabella dedicata a \texttt{PaeseDestinazione}. L'aggregazione su \texttt{Count(DISTINCT NotificationID)} previene doppi conteggi nei KPI; completano lo script le seguenti operazioni. \\ 
 \begin{enumerate}
-    \item \textbf{Localizzazione dei domini}: traduzione in italiano di \texttt{LivelloRischio}, \texttt{TipoNotifica}, \texttt{TipoProdotto}, \texttt{Categoria Alimento} e dei nomi nazionali;
-    \item \textbf{Separazione geospaziale}: distinzione tra l'attributo descrittivo \texttt{PaeseOrigine} (\texttt{"Origine sconosciuta"} per i casi non attribuiti) e il campo cartografico \texttt{PaeseOrigine\_Geometria} (impostato a \texttt{Null} per evitare geocodifiche errate);
-    \item \textbf{Consolidamento microbiologico}: unificazione dei sierotipi di Salmonella tramite \texttt{WildMatch(Lower(\-SostanzaContaminante), '*salmonella*')} $\to$ \texttt{'Salmonella spp.'};
-    \item \textbf{Set Analysis}: definizione degli indicatori \texttt{\% Allarmi Immediati}, \texttt{\% Rischio Grave}, \texttt{Bloccate in Dogana}, \texttt{Distribuite a Scaffale} e \texttt{Richieste Follow-Up}.
+    \item \textbf{Localizzazione dei domini}: traduzione in italiano di \texttt{LivelloRischio}, \texttt{TipoNotifica}, \texttt{TipoProdotto}, \texttt{Categoria Alimento} e dei nomi nazionali; \\
+    \item \textbf{Separazione geospaziale}: distinzione tra l'attributo descrittivo \texttt{PaeseOrigine} (\texttt{"Origine sconosciuta"} per i casi non attribuiti) e il campo cartografico \texttt{PaeseOrigine\_Geometria} (impostato a \texttt{Null} per evitare geocodifiche errate); \\
+    \item \textbf{Consolidamento microbiologico}: unificazione dei sierotipi di Salmonella tramite \texttt{WildMatch(Lower(\-SostanzaContaminante), '*salmonella*')} $\to$ \texttt{'Salmonella spp.'}; \\
+    \item \textbf{Set Analysis}: definizione degli indicatori \texttt{\% Allarmi Immediati}, \texttt{\% Rischio Grave}, \texttt{Bloccate in Dogana}, \texttt{Distribuite a Scaffale} e \texttt{Richieste Follow-Up}. \\
 \end{enumerate}
 
 % ============================================================================
@@ -96,10 +105,10 @@ Sebbene il foglio \texttt{data/recalls.xlsx} non presenti celle tecnicamente vuo
 \end{tabularx}
 \end{table}
 
-\subsection{Granularità della Severità e Architettura dei Workbook}
-I campi \texttt{Product Classification} ed \texttt{Event Classification} divergono su 2.735 righe; poiché le viste volumetriche misurano i singoli articoli (\texttt{COUNT([Product ID])}), l'analisi di severità adotta coerentemente \texttt{Product Classification} \citep{fda_recall_classes}: Classe~I = 20.165 (19,29\%), Classe~II = 75.339 (72,07\%) e Classe~III = 9.033 (8,64\%).
+% \subsection{Granularità della Severità e Architettura dei Workbook}
+% I campi \texttt{Product Classification} ed \texttt{Event Classification} divergono su 2.735 righe; poiché le viste volumetriche misurano i singoli articoli (\texttt{COUNT([Product ID])}), l'analisi di severità adotta coerentemente \texttt{Product Classification} \citep{fda_recall_classes}: Classe~I = 20.165 (19,29\%), Classe~II = 75.339 (72,07\%) e Classe~III = 9.033 (8,64\%).
 
-Il file \texttt{src/Tableau/dashsmash3.twb} raccoglie l'intero modello dei 14 campi calcolati (con 53 alias di dominio) e i 4 fogli della Dashboard~3; le Dashboard~1 e~2 risiedono in cartelle distinte basate sullo stesso schema.
+% Il file \texttt{src/Tableau/dashsmash3.twb} raccoglie l'intero modello dei 14 campi calcolati (con 53 alias di dominio) e i 4 fogli della Dashboard~3; le Dashboard~1 e~2 risiedono in cartelle distinte basate sullo stesso schema.
 
 \subsection{Tassonomia dei 14 Campi Calcolati e Regole Lessicali}
 La Tabella~\ref{tab:calculated_fields} riepiloga i 14 campi calcolati usati per strutturare i campi testuali FDA. In \texttt{Categoria Ragione di Richiamo}, le condizioni sui principi attivi precedono il controllo generico su \texttt{"undeclared"} nella cascata \texttt{IF/ELSEIF} su \texttt{LOWER([Reason for Recall])}; i limiti della classificazione allergenica sono esaminati nella Sezione~\ref{sec:disc_limits}.
@@ -212,13 +221,13 @@ La Tabella~\ref{tab:methodology_comparison} riepiloga le scelte delle tre pipeli
 \midrule
 \textbf{Sorgente} & \texttt{data/raw/RASFF\_window.csv} (14 colonne) & \texttt{data/recalls.xlsx} (17 colonne) & \texttt{data/raw/Contamination\_} \texttt{european\_food.csv} (18 colonne) \\
 \addlinespace[2pt]
-\textbf{Volume dati} & 11.788 grezzi $\to$ 11.787 notifiche (2012--2025) & 104.537 prodotti / 37.848 eventi (2012--2026) & 2.424.475 analisi; CSV 516,6~MB $\to$ 69,3~MB VertiPaq ($-86,6\%$) \\
+\textbf{Volume dati} & 11.788 notifiche distinte (11.787 in vista Qlik per collisione numerica; 2012--2025) & 104.537 prodotti / 37.848 eventi (2012--2026) & 2.424.475 analisi; CSV 516,6~MB $\to$ 69,3~MB VertiPaq ($-86,6\%$) \\
 \addlinespace[2pt]
 \textbf{Paradigma modello} & Associativo \texttt{1:N} con tabelle ponte (\texttt{[Bridge\_Origin]}, \texttt{[Bridge\_Hazards]}) & Tabella analitica arricchita (14 campi calcolati, 53 alias) & Star Schema (1 Fact + 4 Dimensioni) con misure DAX \\
 \addlinespace[2pt]
 \textbf{Pipeline ETL} & Script Qlik: \texttt{SubField()}, \texttt{TextBetween()}, \texttt{WildMatch()}, Set Analysis & Campi calcolati Tableau: \texttt{IF/ELSEIF} lessicali e flag binari & 5 script Power Query M (\texttt{Fact\_*} e \texttt{Dim\_*}) + colonne su \texttt{SerialNumber} \\
 \addlinespace[2pt]
-\textbf{Qualità dati} & Isolamento 4 righe CSV corrotte; \texttt{Null} geometrici per origine ignota & Pulizia 10.991 $\to$ 10.113 aziende; distinzione \texttt{Product} vs \texttt{Event Class.} & Esclusione 3.330 \texttt{null} dal denominatore ($39,63\%$); separazione aggregato OMS \\
+\textbf{Qualità dati} & Gestione 4 righe CSV con escape \texttt{\textbackslash"}; \texttt{Null} geometrici per origine ignota & Pulizia 10.991 $\to$ 10.113 aziende; distinzione \texttt{Product} vs \texttt{Event Class.} & Esclusione 3.330 \texttt{null} dal denominatore ($39,63\%$); separazione aggregato OMS \\
 \addlinespace[2pt]
 \textbf{Numero di viste} & 4 fogli interattivi (Dashboard~1--4) & 3 dashboard analitiche (4 fogli nella Dashboard~3 in \texttt{dashsmash3.twb}) & 3 pagine/dashboard (incluse AI/Key Influencers e Decomposition Tree) \\
 \bottomrule

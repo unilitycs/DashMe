@@ -1,7 +1,7 @@
 \chapter{Analisi Qlik Sense: Sistema Europeo di Allerta Rapida RASFF}
 \label{chap:qlik}
 
-Questo capitolo espone i risultati ottenuti in \textit{Qlik Sense} sul dataset RASFF (\texttt{data/raw/RASFF\_window.csv}): 11.787 notifiche validate (su 11.788 record grezzi) nel periodo 2012--2025. L'applicazione si articola in quattro dashboard dedicate a sintesi esecutiva, geopolitica dei respingimenti, matrice alimenti-contaminanti e tracciabilità della filiera.
+Questo capitolo espone i risultati ottenuti in \textit{Qlik Sense} sul dataset RASFF (\texttt{data/raw/\-RASFF\_\-window.csv}): 11.788 notifiche distinte nel periodo 2012--2025 (visualizzate come 11.787 nelle viste Qlik a causa della collisione numerica tra \texttt{2025.1021} e \texttt{2025.10210}). L'applicazione si articola in quattro dashboard dedicate a sintesi esecutiva, geopolitica dei respingimenti, matrice alimenti-contaminanti e tracciabilità della filiera.
 
 % ============================================================================
 \section{Dashboard 1: Sintesi Esecutiva e Valutazione dei Rischi}
@@ -10,7 +10,7 @@ Questo capitolo espone i risultati ottenuti in \textit{Qlik Sense} sul dataset R
 
 Il primo foglio (\textit{``Sintesi Esecutiva e Valutazione dei Rischi''}, Figura~\ref{fig:qlik_dash1}) affianca quattro filtri (\texttt{Anno}, \texttt{PaeseOrigine}, \texttt{Mese}, \texttt{PaeseNotificante}) a quattro KPI di sintesi:
 \begin{itemize}
-    \item \textbf{Totale Notifiche}: 11,79k (11.787 notifiche distinte validate);
+    \item \textbf{Totale Notifiche}: 11,79k (11.788 notifiche distinte nel sorgente; 11.787 nel modello Qlik per collisione su \texttt{reference});
     \item \textbf{Totale Paesi Notificanti}: 30 entità (27 Stati membri UE, Paesi EFTA e Commissione Europea);
     \item \textbf{\% Allarmi Immediati}: 43,73\%, quota delle segnalazioni che richiedono un intervento urgente;
     \item \textbf{Totale Paesi di Origine}: 141 Paesi monitorati alle frontiere e sul mercato interno europeo.
@@ -112,7 +112,7 @@ Il grafico multi-linea \textit{``Stagionalità Mensile dei Pericoli Alimentari''
     \item \textbf{Metalli pesanti}: andamento regolare tra 30 e 70 segnalazioni mensili.
 \end{itemize}
 
-La mappa di calore inferiore incrocia sei macro-categorie di prodotto con otto famiglie di pericolo (totale 11.787). L'\textit{hotspot} principale è \textbf{Pollame e derivati $\times$ Microrganismi patogeni} (1.620 notifiche, trainato da \textit{Salmonella spp.}), seguito a distanza da \textbf{Frutta e verdura $\times$ Residui di pesticidi} e \textbf{Frutta secca e semi $\times$ Micotossine}.
+La mappa di calore inferiore incrocia sei macro-categorie di prodotto con otto famiglie di pericolo (11.787 unità visualizzate in Qlik a fronte di 11.788 notifiche nel CSV). L'\textit{hotspot} principale è \textbf{Pollame e derivati $\times$ Microrganismi patogeni} (1.620 notifiche, trainato da \textit{Salmonella spp.}), seguito a distanza da \textbf{Frutta e verdura $\times$ Residui di pesticidi} e \textbf{Frutta secca e semi $\times$ Micotossine}.
 
 % ============================================================================
 \section{Dashboard 4: Tracciabilità, Rete di Distribuzione e Supply Chain}

@@ -126,51 +126,47 @@ Sul piano semantico, la pipeline applica quattro interventi: (i)~la localizzazio
 \label{sec:method_tableau}
 % ============================================================================
 
-Il secondo modulo analizza i richiami della \textit{U.S. Food and Drug Administration} (FDA) \citep{fda_recalls_portal,tableau_docs}, dove ciascun record è associato ad un \texttt{Product ID} univoco, con 17 colonne nel periodo considerato (08/06/2012--09/10/2026). Sul piano geografico copre 57 Paesi, normalizzati sul territorio statunitense in 53 entità statali e territoriali.
+{\emergencystretch=2em
+Il secondo modulo analizza i richiami della \textit{U.S. Food and Drug Administration} (FDA) \citep{fda_recalls_portal,tableau_docs}, dove ciascun record è associato ad un \texttt{Product ID} univoco e il tracciato originale conta 17 colonne (\texttt{FEI Number}, \texttt{Recalling Firm Name}, \texttt{Product Type}, \texttt{Product Classification}, \texttt{Status}, \texttt{Distribution Pattern}, \texttt{Recalling Firm City}, \texttt{Recalling Firm State}, \texttt{Recalling Firm Country}, \texttt{Center Classification Date}, \texttt{Reason for Recall}, \texttt{Product Description}, \texttt{Event ID}, \texttt{Event Classification}, \texttt{Product ID}, \texttt{Center} e \texttt{Recall Details}) nel periodo 08/06/2012--09/10/2026. Sul piano geografico i dati coprono 57 Paesi, normalizzati sul territorio statunitense in 53 entità statali e territoriali.\par}
 
 \subsection{Dizionario Dati del Tracciato Sorgente FDA}
-La Tabella~\ref{tab:fda_data_dictionary} documenta le 17 colonne originali del file \texttt{data/recalls.xlsx}, riportando il ruolo assunto in Tableau e il significato di ciascun campo.
+{\emergencystretch=2em
+La Tabella~\ref{tab:fda_data_dictionary} documenta le 11 colonne originali del file \texttt{data/recalls.xlsx} effettivamente utilizzate nelle dashboard (direttamente o tramite campi calcolati), escludendo i 6 campi non impiegati nelle viste (\texttt{FEI Number}, \texttt{Recalling Firm City}, \texttt{Recalling Firm Country}, \texttt{Event Classification}, \texttt{Center} e \texttt{Recall Details}).\par}
 
 \begin{table}[htbp]
 \centering
-
-\label{tab:fda_data_dictionary}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \rowcolors{1}{white}{gray!15}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \rowcolor{white}
 \textbf{Colonna originale} & \textbf{Ruolo Tableau} & \textbf{Significato} \\
 \midrule
-\texttt{FEI Number} & Dim.\ (Numero FEI) & Codice FDA dello stabilimento produttivo (\textit{FDA Establishment Identifier}). \\
 \texttt{Recalling Firm Name} & Dim.\ (\texttt{Ragione Sociale Notificante}) & Denominazione grezza dell'azienda notificante. \\
-\texttt{Product Type} & Dim.\ (\texttt{Tipo Prodotto}) & Macro-comparto FDA: \textit{Devices}, \textit{Food/Cosmetics}, \textit{Drugs}, \textit{Biologics}, \textit{Veterinary}, \textit{Tobacco}. \\
-\texttt{Product Classification} & Dim.\ (\texttt{Classe Prodotto}) & Severità clinica per singolo prodotto (\textit{Class I/II/III}). \\
-\texttt{Status} & Dim.\ (\texttt{Stato}) & Stato del richiamo: \textit{Terminated}, \textit{Ongoing} e \textit{Completed}. \\
-\texttt{Distribution Pattern} & Dim.\ testuale (Modello di distribuzione) & Testo libero dell'estensione geografica di mercato (22.485 stringhe distinte). \\
-\texttt{Recalling Firm City} & Geo (\texttt{Città Notificante}) & Città della sede aziendale notificante (3.511 valori testuali distinti). \\
-\texttt{Recalling Firm State} & Geo (\texttt{Stato Notificante}) & Stato o territorio USA della sede notificante (54 valori grezzi, inclusi 5.407 segnaposto \texttt{"-"} extra-USA). \\
-\texttt{Recalling Firm Country} & Geo (\texttt{Nazione Notificante}) & Paese della sede aziendale notificante (57 nazioni; 94,83\% USA). \\
-\texttt{Center Classification Date} & Data & Data di classificazione ufficiale FDA (08/06/2012--09/10/2026). \\
-\texttt{Reason for Recall} & Testo libero & Motivazione testuale del richiamo (33.701 testi unici). \\
-\texttt{Product Description} & Testo composto & Descrizione composta di prodotto, lotto, confezionamento e conservazione. \\
-\texttt{Event ID} & Dim.\ (Intero) & Identificativo univoco dell'evento di richiamo padre (37.848 eventi distinti). \\
-\texttt{Event Classification} & Dim.\ (\texttt{Classificazione Evento}) & Severità clinica attribuita all'intero procedimento (\textit{Class I}: 22.144; \textit{Class II}: 74.230; \textit{Class III}: 8.163). \\
-\texttt{Product ID} & Chiave primaria (Intero) & Identificativo univoco del singolo articolo richiamato (104.537 record). \\
-\texttt{Center} & Dimensione (\texttt{Centro}) & Centro FDA competente: \textit{CDRH} (40.311), \textit{CFSAN} (27.803), \textit{CDER} (18.048), \textit{CBER} (12.598), \textit{CVM} (3.664), \textit{HFP} (2.084), \textit{OCS} (20), \textit{CTP} (9). \\
-\texttt{Recall Details} & Testo (URL) & Collegamento alla scheda tecnica ufficiale sul portale \texttt{accessdata.fda.gov}. \\
+\texttt{Product Type} & Dim.\ (\texttt{Tipo Prodotto}) & Macro-comparto FDA (con alias): \textit{Devices} (\textit{Dispositivi}), \textit{Food/Cosmetics} (\textit{Cibo/Cosmetici}), \textit{Drugs} (\textit{Medicinali}), \textit{Biologics} (\textit{Prodotti Biologici}), \textit{Veterinary} (\textit{Prodotti per Animali}), \textit{Tobacco} (\textit{Tabacco}). \\
+\texttt{Product Classification} & Dim.\ (\texttt{Classe Prodotto}) & Severità clinica per singolo prodotto (\textit{Class I/II/III}, alias \textit{Classe I/II/III}). \\
+\texttt{Status} & Dim.\ (\texttt{Stato}) & Stato del richiamo (con alias): \textit{Terminated} (\textit{Terminato}), \textit{Ongoing} (\textit{In corso}) e \textit{Completed} (\textit{Completato}). \\
+\texttt{Distribution Pattern} & Dim.\ testuale (\texttt{Modello di distribuzione}) & Testo libero dell'estensione geografica di mercato. \\
+\texttt{Recalling Firm State} & Geo (\texttt{Stato Notificante}) & Stato o territorio USA della sede notificante (con alias \textit{District of Columbia} $\to$ \textit{Distretto della Columbia}). \\
+\texttt{Center Classification Date} & Data (\texttt{Data Centro Classificazione}) & Data di classificazione ufficiale FDA (08/06/2012--09/10/2026). \\
+\texttt{Reason for Recall} & Testo libero (\texttt{Ragione di Richiamo}) & Motivazione testuale del richiamo. \\
+\texttt{Product Description} & Testo composto (\texttt{Descrizione Prodotto}) & Descrizione composta di prodotto, lotto, confezionamento e conservazione. \\
+\texttt{Event ID} & Dim.\ intero (\texttt{ID Evento}) & Identificativo univoco dell'evento di richiamo padre. \\
+\texttt{Product ID} & Chiave primaria, intero (\texttt{ID Prodotto}) & Identificativo univoco del singolo articolo richiamato. \\
 \bottomrule
 \end{tabularx}
-\caption{Dizionario dati delle 17 colonne originali del dataset FDA (\texttt{recalls.xlsx}, 104.537 record).}
+\caption{Dizionario dati delle 11 colonne originali del dataset FDA effettivamente utilizzate nelle dashboard.}
+\label{tab:fda_data_dictionary}
 \end{table}
 
-\subsection{Tassonomia dei 14 Campi Calcolati}
-La Tabella~\ref{tab:calculated_fields} riepiloga i 14 campi calcolati definiti nel modello Tableau (\texttt{src/Tableau/dashsmash3.twb} e workbook collegati), indicandone la dimensione analitica e il significato.
+\subsection{Tassonomia dei 9 Campi Calcolati Utilizzati}
+{\emergencystretch=2em
+La Tabella~\ref{tab:calculated_fields} riepiloga i 9 campi calcolati effettivamente utilizzati nelle tre dashboard Tableau (escludendo i 5 campi di supporto definiti nel modello ma non impiegati nelle viste: \texttt{Città Notificante (IT)}, \texttt{Numero Allergeni Coinvolti} e \texttt{Distribuzione - Suddivisione 1, 2, 3}), indicandone la dimensione analitica e il significato.\par}
 
 \begin{table}[htbp]
 \centering
-\caption{Riepilogo dei 14 campi calcolati implementati in Tableau per i richiami FDA.}
+\caption{Riepilogo dei 9 campi calcolati utilizzati nelle dashboard Tableau per i richiami FDA.}
 \label{tab:calculated_fields}
 \small
 \setlength{\tabcolsep}{4.5pt}
@@ -183,25 +179,22 @@ La Tabella~\ref{tab:calculated_fields} riepiloga i 14 campi calcolati definiti n
 \texttt{Conteggio prodotti} & Metrica volumetrica & Numero complessivo dei singoli articoli richiamati. \\
 \texttt{Ragione Sociale (Pulita)} & Anagrafica aziende & Denominazione normalizzata dell'azienda notificante (10.113 entità distinte). \\
 \texttt{Stato Notificante (Pulito)} & Geografia & Stato o territorio statunitense valido della sede notificante (53 entità). \\
-\texttt{Città Notificante (IT)} & Geografia & Località della sede aziendale notificante in denominazione italiana standardizzata. \\
 \texttt{Tipo Prodotto (Atomico)} & Merceologia & Comparto merceologico disambiguato, che separa \textit{Cibo e Bevande} dai \textit{Cosmetici}. \\
 \texttt{Categoria Ragione di Richiamo} & Tassonomia causale & Macro-causa del richiamo in 6 classi principali più la classe residuale \textit{Altro}. \\
 \texttt{Dettaglio Allergene} & Sicurezza alimentare & Singolo allergene non dichiarato oppure indicazione di presenza multi-allergene. \\
-\texttt{Numero Allergeni Coinvolti} & Sicurezza alimentare & Numero di allergeni distinti rilevati per singolo prodotto richiamato. \\
 \texttt{Tipo Packaging} & Confezionamento & Famiglia di materiale del confezionamento primario (4 classi più \textit{Altro / Non specificato}). \\
 \texttt{Modalità Conservazione} & Logistica e freddo & Regime termico del prodotto (\textit{Surgelato}, \textit{Refrigerato / Fresco}, \textit{Temperatura Ambiente / Altro}). \\
 \texttt{Portata Distributiva} & Estensione mercato & Ampiezza geografica della rete di distribuzione (\textit{Locale}, \textit{Regionale}, \textit{Nazionale}, \textit{Internazionale / Export}). \\
-\texttt{Distribuzione - Suddivisione 1, 2, 3} (3 campi) & Parsing logistico & Primi tre elementi geografici dell'area di distribuzione del prodotto. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Normalizzazione, Granularità e Regole Lessicali in Tableau}
-Sebbene il foglio \texttt{data/recalls.xlsx} non presenti celle tecnicamente vuote, i campi geografici e testuali contengono segnaposti (\texttt{"-"}, \texttt{"Unknown"}, \texttt{"N/A"}) che richiedono una bonifica mirata prima della rappresentazione visiva. Il modello ETL implementato nei workbook (completo di 14 campi calcolati e 53 alias di dominio) interviene su tre piani:
+Sebbene il foglio \texttt{data/recalls.xlsx} non presenti celle tecnicamente vuote, i campi geografici e testuali contengono segnaposti (\texttt{"-"}, \texttt{"Unknown"}, \texttt{"N/A"}) che richiedono una bonifica mirata prima della rappresentazione visiva. La preparazione impiegata nelle tre dashboard (9 campi calcolati e alias di dominio) interviene su tre piani:
 \begin{enumerate}
-    \item \textbf{Pulizia anagrafico-geografica e localizzazione}: \texttt{Ragione Sociale (Pulita)} converte in maiuscolo \texttt{Recalling Firm Name} rimuovendo punteggiatura e suffissi societari (\texttt{INCORPORATED}, \texttt{CORPORATION}, \texttt{INC}, \texttt{LLC}), consolidando 10.991 varianti grezze in 10.113 entità; \texttt{Stato Notificante (Pulito)} trasforma in \texttt{NULL} i 5.407 segnaposto \texttt{"-"} extra-USA (oltre a \texttt{"N/A"} e stringhe vuote) e traduce \texttt{District of Columbia}, restituendo 53 entità statali e territoriali valide; \texttt{Città Notificante (IT)} rimuove i segnaposto, corregge refusi e caratteri corrotti (es.\ \texttt{Veronaverona}, \texttt{Malm¿}), elimina suffissi provinciali o postali e disambigua le omonimie USA/UE (es.\ \textit{Warsaw}, \textit{Berlin}, \textit{Geneva}, \textit{Paris}) condizionando la traduzione a \texttt{Recalling Firm Country}. Completano la localizzazione i 53 alias configurati in Tableau su 6 dimensioni categoriche (ricordando che gli alias modificano solo la resa visiva mentre le formule leggono i valori inglesi grezzi);
-    \item \textbf{Scelta di granularità e metriche}: \texttt{Product ID} fonda la metrica volumetrica \texttt{Conteggio prodotti} (\texttt{COUNT([Product ID])}), mentre \texttt{Event ID} alimenta il conteggio distinto degli eventi (\texttt{CNTD(ID Evento)}); \texttt{Center Classification Date} regola le serie storiche annuali e \texttt{Recall Details} rimane nascosto come collegamento URL. Poiché \texttt{Product Classification} ed \texttt{Event Classification} divergono su 2.735 righe, le viste volumetriche per articolo adottano coerentemente \texttt{Product Classification} \citep{fda_recall_classes} (Classe~I = 20.165 [19,29\%], Classe~II = 75.339 [72,07\%], Classe~III = 9.033 [8,64\%]);
-    \item \textbf{Scomposizione 1NF ed estrazione lessicale}: \texttt{Tipo Prodotto (Atomico)} separa \texttt{Food/Cosmetics} (29.907 righe) mediante 11 parole chiave su \texttt{LOWER([Product Description])}, isolando i 170 \textit{Cosmetici} dai 29.737 prodotti di \textit{Cibo e Bevande}; \texttt{Categoria Ragione di Richiamo} applica una cascata ordinata \texttt{IF/ELSEIF} su \texttt{LOWER([Reason for Recall])} in cui le condizioni sui principi attivi farmaceutici precedono il controllo generico su \texttt{"undeclared"} per evitare falsi positivi nella classe degli allergeni; \texttt{Dettaglio Allergene} e \texttt{Numero Allergeni Coinvolti} combinano la somma di 7 flag booleani (\texttt{IIF(CONTAINS(...), 1, 0)}) per rilevare i richiami multi-allergene (con la collisione tra \texttt{"peanut"} e \texttt{"nut"} analizzata nella Sezione~\ref{sec:disc_limits}); \texttt{Tipo Packaging} e \texttt{Modalità Conservazione} estraggono da \texttt{Product Description} rispettivamente le 4 famiglie di materiale e i regimi termici; infine, \texttt{Portata Distributiva} classifica l'ampiezza della rete da \texttt{Distribution Pattern}, mentre \texttt{Distribuzione - Suddivisione 1, 2, 3} rimuove i ritorni a capo \texttt{\_x000D\_} e segmenta i primi tre elementi tramite \texttt{TRIM(SPLIT(..., ",", 1..3))}.
+    \item \textbf{Pulizia anagrafico-geografica e localizzazione}: \texttt{Ragione Sociale (Pulita)} converte in maiuscolo \texttt{Recalling Firm Name} rimuovendo punteggiatura e suffissi societari (\texttt{INCORPORATED}, \texttt{CORPORATION}, \texttt{INC}, \texttt{LLC}), consolidando 10.991 varianti grezze in 10.113 entità; \texttt{Stato Notificante (Pulito)} trasforma in \texttt{NULL} i 5.407 segnaposto \texttt{"-"} extra-USA (oltre a \texttt{"N/A"} e stringhe vuote) e traduce \texttt{District of Columbia}, restituendo 53 entità statali e territoriali valide. Completano la localizzazione gli alias configurati in Tableau su \texttt{Product Type}, \texttt{Product Classification}, \texttt{Status} e \texttt{Recalling Firm State} (ricordando che gli alias modificano solo la resa visiva mentre le formule leggono i valori inglesi grezzi);
+    \item \textbf{Scelta di granularità e metriche}: \texttt{Product ID} fonda la metrica volumetrica \texttt{Conteggio prodotti} (\texttt{COUNT([Product ID])}), mentre \texttt{Event ID} alimenta il conteggio distinto degli eventi (\texttt{CNTD(ID Evento)}); \texttt{Center Classification Date} regola le serie storiche annuali e il filtro temporale. Poiché \texttt{Product Classification} ed \texttt{Event Classification} divergono su 2.735 righe, le viste volumetriche per articolo adottano coerentemente \texttt{Product Classification} \citep{fda_recall_classes} (Classe~I = 20.165 [19,29\%], Classe~II = 75.339 [72,07\%], Classe~III = 9.033 [8,64\%]);
+    \item \textbf{Scomposizione 1NF ed estrazione lessicale}: \texttt{Tipo Prodotto (Atomico)} separa \texttt{Food/Cosmetics} (29.907 righe) mediante 11 parole chiave su \texttt{LOWER([Product Description])}, isolando i 170 \textit{Cosmetici} dai 29.737 prodotti di \textit{Cibo e Bevande}; \texttt{Categoria Ragione di Richiamo} applica una cascata ordinata \texttt{IF/ELSEIF} su \texttt{LOWER([Reason for Recall])} in cui le condizioni sui principi attivi farmaceutici precedono il controllo generico su \texttt{"undeclared"} per evitare falsi positivi nella classe degli allergeni; \texttt{Dettaglio Allergene} combina 7 flag booleani (\texttt{IIF(CONTAINS(...), 1, 0)}) per rilevare i richiami multi-allergene (con la collisione tra \texttt{"peanut"} e \texttt{"nut"} analizzata nella Sezione~\ref{sec:disc_limits}); \texttt{Tipo Packaging} e \texttt{Modalità Conservazione} estraggono da \texttt{Product Description} rispettivamente le 4 famiglie di materiale e i regimi termici; infine, \texttt{Portata Distributiva} classifica l'ampiezza della rete a partire da \texttt{Distribution Pattern}.
 \end{enumerate}
 
 % ============================================================================
@@ -375,7 +368,7 @@ La Tabella~\ref{tab:methodology_comparison} riepiloga le scelte delle tre pipeli
 \addlinespace[2pt]
 \textbf{Volume dati} & 11.788 notifiche distinte (2012--2025; tipizzate con \texttt{Text(NotificationID)}) & 104.537 prodotti / 37.848 eventi (2012--2026) & 2.424.475 analisi; CSV 516,6~MB $\to$ 69,3~MB VertiPaq ($-86,6\%$) \\
 \addlinespace[2pt]
-\textbf{Paradigma modello} & Associativo \texttt{1:N}: \texttt{[Notifiche]} + 3 bridge (\texttt{Origin}, \texttt{Distribution}, \texttt{Hazards}) & Tabella analitica arricchita (14 campi calcolati, 53 alias) & Star Schema (1 Fact + 4 Dimensioni) con misure DAX \\
+\textbf{Paradigma modello} & Associativo \texttt{1:N}: \texttt{[Notifiche]} + 3 bridge (\texttt{Origin}, \texttt{Distribution}, \texttt{Hazards}) & Tabella analitica arricchita (9 campi calcolati in vista, alias di dominio) & Star Schema (1 Fact + 4 Dimensioni) con misure DAX \\
 \addlinespace[2pt]
 \textbf{Pipeline ETL} & Script Qlik: \texttt{[Raw]}, 9 \texttt{MAPPING LOAD}/\texttt{ApplyMap()}, \texttt{SubField()}, \texttt{Index()}; \textit{Set Analysis} & Campi calcolati Tableau: \texttt{IF/ELSEIF} lessicali e flag binari & 5 script Power Query M (\texttt{Fact\_*} e \texttt{Dim\_*}) + colonne su \texttt{SerialNumber} \\
 \addlinespace[2pt]

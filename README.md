@@ -19,7 +19,7 @@ DashMe is a cross-platform business intelligence project exploring food safety a
 - `docs/` — dashboard exports, reports, and the project thesis.
 - `scripts/` — cross-platform thesis build scripts.
 
-To build the thesis, run `./scripts/build-thesis.sh` on macOS/Linux or `.\scripts\build-thesis.ps1` on Windows. A LaTeX engine must be installed; see [`scripts/README.md`](scripts/README.md) for details.
+To build the thesis, run `./scripts/build-thesis.sh` on macOS/Linux or `.\scripts\build-thesis.ps1` on Windows. A LaTeX engine must be installed; see [`scripts/README.md`](scripts/README.md) for details. But we recommends using this: https://vinello28.github.io/bex/ .
 
 ## License
 

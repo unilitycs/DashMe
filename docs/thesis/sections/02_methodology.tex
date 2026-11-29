@@ -48,14 +48,14 @@ L'ispezione del file sorgente ha rilevato doppi apici con escape \texttt{\textba
 
 \subsection{Caricamento in Qlik}
 Per evitare la denormalizzazione piatta dei campi multivalore ed escludere le tre colonne secondarie (\texttt{forAttention}, \texttt{forFollowUp} e \texttt{operator}), lo script \texttt{ETL\_RASFF\_qlik} costruisce un modello associativo centrato su \texttt{[Notifiche]} (chiave \texttt{NotificationID}), collegato in relazione \texttt{1:N} a tre tabelle ponte: \texttt{[Bridge\_Distribution]} e \texttt{[Bridge\_Origin]} -- generate con \texttt{SubField()} e \texttt{LOAD DISTINCT} per deduplicare eventuali Paesi ripetuti nella stessa notifica -- e \texttt{[Bridge\_Hazards]}. Quest'ultima è estratta con un \textit{preceding load} a 4 stadi che separa i singoli pericoli, li scompone in categoria, sostanza e qualifica e filtra i segnaposto vuoti o \texttt{'-'}. La Figura~\ref{fig:qlik_data_model} mostra lo schema risultante dopo la rimozione dei campi temporanei (\texttt{DROP FIELDS}) e l'esportazione in quattro CSV (\texttt{STORE}).
-si imv
+
 Sul piano semantico, la pipeline applica quattro interventi: (i)~la localizzazione in italiano mediante 9 tabelle \texttt{MAPPING LOAD} inline (8 dizionari di dominio, incluse 211 denominazioni geografiche e istituzionali, più una mappa di normalizzazione cartografica) applicate con \texttt{ApplyMap()} e fallback sul valore originale; (ii)~la derivazione da \texttt{date} di \texttt{DataNotifica}, \texttt{Anno}, \texttt{Mese} (campo \texttt{Dual} in italiano per preservare l'ordine 1--12) e \texttt{AnnoMese}; (iii)~la disattivazione della geocodifica automatica (\texttt{AutoCreateGeoField = 0}), separando gli attributi descrittivi dai campi \texttt{*\_Geometria} (con \texttt{unknown origin} forzato a \texttt{Null()} e 3 toponimi riallineati per il motore cartografico); e (iv)~la normalizzazione \textit{case-insensitive} delle sostanze tramite \texttt{Lower()}, completata a livello di espressione nelle viste dall'unificazione di tutti i sierotipi e le varianti (\texttt{*salmonella*}) sotto l'unica etichetta \texttt{Salmonella spp.} mediante \texttt{WildMatch}. Nelle dashboard, le metriche in \textit{Set Analysis} aggregano su \texttt{Count(DISTINCT NotificationID)} per prevenire doppi conteggi.
 
 \begin{figure}[htbp]
   \centering
-  \definecolor{qlikHeader}{RGB}{242,202,138}
-  \definecolor{qlikBorder}{RGB}{216,162,88}
-  \definecolor{qlikLine}{RGB}{228,170,84}
+  \definecolor{qlikHeader}{RGB}{172,222,188}
+  \definecolor{qlikBorder}{RGB}{56,162,102}
+  \definecolor{qlikLine}{RGB}{46,154,94}
   \newcommand{\QlikTable}[7]{%
     \def\qlikN{1}%
     \foreach \qfield [count=\qc from 2] in {#7} {\xdef\qlikN{\qc}}%
@@ -120,12 +120,13 @@ Sul piano semantico, la pipeline applica quattro interventi: (i)~la localizzazio
   \label{fig:qlik_data_model}
 \end{figure}
 
+\newpage 
 % ============================================================================
 \section{Pipeline Tableau e Feature Engineering sui Richiami FDA}
 \label{sec:method_tableau}
 % ============================================================================
 
-Il secondo modulo analizza i richiami della \textit{U.S. Food and Drug Administration} (FDA) \citep{fda_recalls_portal,tableau_docs}, con 104.537 righe (ciascuna associata a un \texttt{Product ID} univoco) su 17 colonne nel periodo 08/06/2012--09/10/2026, corrispondenti a 37.848 \texttt{Event ID} distinti (media di 2,76 prodotti per evento) e 10.276 stabilimenti \texttt{FEI Number}. Sul piano geografico copre 57 Paesi (94,83\% USA, 5,17\% extra-USA), normalizzati sul territorio statunitense in 53 entità statali e territoriali.
+Il secondo modulo analizza i richiami della \textit{U.S. Food and Drug Administration} (FDA) \citep{fda_recalls_portal,tableau_docs}, dove ciascun record è associato ad un \texttt{Product ID} univoco, con 17 colonne nel periodo considerato (08/06/2012--09/10/2026). Sul piano geografico copre 57 Paesi, normalizzati sul territorio statunitense in 53 entità statali e territoriali.
 
 \subsection{Dizionario Dati del Tracciato Sorgente FDA}
 La Tabella~\ref{tab:fda_data_dictionary} documenta le 17 colonne originali del file \texttt{data/recalls.xlsx}, riportando il ruolo assunto in Tableau e il significato di ciascun campo; la gestione dei valori segnaposto, le scelte di granularità e le trasformazioni ETL sono descritte nelle sottosezioni successive.
@@ -247,7 +248,7 @@ La Tabella~\ref{tab:efsa_data_dictionary} descrive le 18 colonne del tracciato o
 \end{table}
 
 \subsection{Star Schema in Power Query M}
-Seguendo la metodologia dimensionale \citep{powerbi_docs}, gli script in \texttt{src/PowerBI/queries/} costruiscono una tabella dei fatti e quattro dimensioni collegate tramite relazioni \texttt{1:N}; le anagrafiche di geografia, contaminanti e alimenti sono definite direttamente in memoria tramite costruttori \texttt{\#table} per evitare scansioni ripetute del CSV da 516,6~MB:
+Seguendo la metodologia dimensionale \citep{powerbi_docs}, gli script in \texttt{src/PowerBI/queries/} costruiscono una tabella dei fatti e quattro dimensioni collegate tramite relazioni \texttt{1:N} (Figura~\ref{fig:powerbi_data_model}); le anagrafiche di geografia, contaminanti e alimenti sono definite direttamente in memoria tramite costruttori \texttt{\#table} per evitare scansioni ripetute del CSV da 516,6~MB:
 \begin{enumerate}
     \item \textbf{\texttt{Fact\_Contaminazioni}} (\texttt{2.424.475} righe $\times$ \texttt{15} colonne): rimuove le 3 colonne costanti o ridondanti (\texttt{GEMSFoodName}, identica al 100\% a \texttt{FoodName}; \texttt{RegionCode = "EUR"}; \texttt{UnitName = "ug/kg"}) e i 3 campi testuali normalizzati nelle dimensioni (\texttt{CountryName}, \texttt{FoodGroupName}, \texttt{ContaminantName}). Mantiene invece \texttt{UnitID} (\texttt{1..4}) poiché, nonostante \texttt{UnitName} riporti sempre \texttt{"ug/kg"}, i record con \texttt{UnitID = 1} presentano una scala eterogenea responsabile dell'anomalia sul 95\textdegree{} percentile della Francia (Sezione~\ref{sec:disc_limits}). Tipizza gli identificativi a \texttt{Int64}, converte \texttt{ResultValue} con cultura \texttt{"en-US"} (per il separatore decimale punto), bonifica \texttt{SerialNumber} tramite \texttt{Text.Trim} e conversione delle stringhe vuote in \texttt{null} (abilitando il conteggio dei campioni fisici e l'analisi multi-residuo), e genera infine \texttt{Esito Analisi}, \texttt{Is\_Positive} e \texttt{Fascia Concentrazione} in 7 classi (\texttt{0. Dato Mancante}--\texttt{6. Critica (>1.000)});
     \item \textbf{\texttt{Dim\_Geografia}} (\texttt{33} $\times$ \texttt{5}): distingue i 32 Stati nazionali dall'aggregato \texttt{WHO European Region} (\texttt{CountryID = 333}, con \texttt{Country\_Geo\_EN = null}), normalizza i suffissi ONU (es.\ \texttt{United Kingdom ... (the)} $\to$ \texttt{United Kingdom}; \texttt{Czech Republic (the)} $\to$ \texttt{Czechia}) e affianca \texttt{Paese (IT)};
@@ -255,6 +256,95 @@ Seguendo la metodologia dimensionale \citep{powerbi_docs}, gli script in \texttt
     \item \textbf{\texttt{Dim\_GruppiAlimentari}} (\texttt{22} $\times$ \texttt{4}): estrae e deduplica dal CSV i 22 gruppi alimentari (codici \texttt{1..23} escluso il \texttt{17}), affiancando a \texttt{Gruppo Alimentare (IT)} l'etichetta compatta \texttt{Gruppo Alimentare (breve)} per evitare troncamenti nel \textit{Decomposition Tree};
     \item \textbf{\texttt{Dim\_Alimenti}} (\texttt{348} $\times$ \texttt{3}): associa \texttt{FoodID}, \texttt{FoodName\_EN} e la traduzione \texttt{Alimento (IT)}.
 \end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \definecolor{pbiFactHeader}{RGB}{244,210,104}
+  \definecolor{pbiDimHeader}{RGB}{250,231,164}
+  \definecolor{pbiBorder}{RGB}{204,158,38}
+  \definecolor{pbiLine}{RGB}{198,150,32}
+  \newcommand{\PbiTable}[8]{%
+    \def\pbiN{1}%
+    \foreach \pfield [count=\pc from 2] in {#8} {\xdef\pbiN{\pc}}%
+    \pgfmathsetmacro{\pbiHhdr}{0.50}%
+    \pgfmathsetmacro{\pbiHrow}{0.36}%
+    \pgfmathsetmacro{\pbiHftr}{0.14}%
+    \pgfmathsetmacro{\pbiHtot}{\pbiHhdr + \pbiN * \pbiHrow + \pbiHftr}%
+    \pgfmathsetmacro{\pbiYtop}{#3 + \pbiHhdr + 0.5 * \pbiHrow}%
+    \pgfmathsetmacro{\pbiYbot}{\pbiYtop - \pbiHtot}%
+    \pgfmathsetmacro{\pbiXend}{#2 + #4}%
+    \fill[black!10, rounded corners=3.5pt]
+      ({#2 + 0.05}, {\pbiYtop - 0.05}) rectangle ({\pbiXend + 0.05}, {\pbiYbot - 0.05});
+    \fill[white, rounded corners=3.5pt]
+      (#2, \pbiYtop) rectangle (\pbiXend, \pbiYbot);
+    \begin{scope}
+      \clip[rounded corners=3.5pt] (#2, \pbiYtop) rectangle (\pbiXend, \pbiYbot);
+      \fill[#5] (#2, \pbiYtop) rectangle (\pbiXend, {\pbiYtop - \pbiHhdr});
+      \draw[pbiBorder, line width=0.45pt]
+        (#2, {\pbiYtop - \pbiHhdr}) -- (\pbiXend, {\pbiYtop - \pbiHhdr});
+      \node[anchor=west, font=\sffamily\bfseries\footnotesize, text=black!85, inner sep=0pt]
+        at ({#2 + 0.16}, {\pbiYtop - 0.5 * \pbiHhdr}) {#6};
+      \draw[black!15, line width=0.35pt]
+        (#2, {\pbiYtop - \pbiHhdr - \pbiHrow}) -- (\pbiXend, {\pbiYtop - \pbiHhdr - \pbiHrow});
+      \node[anchor=west, font=\sffamily\footnotesize, text=black!85, inner sep=0pt]
+        at ({#2 + 0.16}, {#3}) {#7\hspace{0.4em}{\scriptsize\color{black!55}\faKey}};
+      \foreach \pfield [count=\pidx from 2] in {#8} {%
+        \pgfmathsetmacro{\pbiYrow}{\pbiYtop - \pbiHhdr - (\pidx - 0.5) * \pbiHrow}%
+        \pgfmathsetmacro{\pbiYdiv}{\pbiYtop - \pbiHhdr - \pidx * \pbiHrow}%
+        \draw[black!15, line width=0.35pt] (#2, \pbiYdiv) -- (\pbiXend, \pbiYdiv);
+        \node[anchor=west, font=\sffamily\footnotesize, text=black!85, inner sep=0pt]
+          at ({#2 + 0.16}, {\pbiYrow}) {\pfield};
+        \coordinate (#1-r\pidx L) at (#2, {\pbiYrow});
+        \coordinate (#1-r\pidx R) at (\pbiXend, {\pbiYrow});
+      }%
+    \end{scope}
+    \draw[pbiBorder, line width=0.75pt, rounded corners=3.5pt]
+      (#2, \pbiYtop) rectangle (\pbiXend, \pbiYbot);
+    \coordinate (#1-r1L) at (#2, #3);
+    \coordinate (#1-r1R) at (\pbiXend, #3);
+  }%
+  \begin{tikzpicture}
+    \PbiTable{DimGeo}{0.0}{2.52}{4.05}{pbiDimHeader}{Dim\_Geografia}{CountryID}{%
+      CountryName\_Originale,Country\_Geo\_EN,Paese (IT),Tipo Entità Geografica%
+    }
+    \PbiTable{DimCont}{0.0}{-0.72}{4.05}{pbiDimHeader}{Dim\_Contaminanti}{ContaminantID}{%
+      ContaminantName\_EN,Contaminante (IT),Famiglia Contaminante,Contaminante Specifico%
+    }
+    \PbiTable{Fact}{5.40}{2.52}{4.85}{pbiFactHeader}{Fact\_Contaminazioni}{ContaminationIndividualID}{%
+      CountryID,ContaminantID,FoodGroupID,FoodID,FoodEx2Code,WHO\_Food\_Code,FoodName,SerialNumber,UnitID,ResultValue,Year,Esito Analisi,Is\_Positive,Fascia Concentrazione%
+    }
+    \PbiTable{DimGrp}{11.60}{2.52}{4.35}{pbiDimHeader}{Dim\_GruppiAlimentari}{FoodGroupID}{%
+      FoodGroupName,Gruppo Alimentare (IT),Gruppo Alimentare (breve)%
+    }
+    \PbiTable{DimAlim}{11.60}{-0.72}{4.35}{pbiDimHeader}{Dim\_Alimenti}{FoodID}{%
+      FoodName\_EN,Alimento (IT)%
+    }
+
+    \draw[pbiLine, line width=1.1pt]
+      (DimGeo-r1R) -- (4.62, 2.52) |- (Fact-r2L);
+    \draw[pbiLine, line width=1.1pt]
+      (DimCont-r1R) -- (4.84, -0.72) |- (Fact-r3L);
+    \draw[pbiLine, line width=1.1pt]
+      (Fact-r4R) -- (11.00, 1.44) |- (DimGrp-r1L);
+    \draw[pbiLine, line width=1.1pt]
+      (Fact-r5R) -- (10.78, 1.08) |- (DimAlim-r1L);
+
+    \foreach \pt in {DimGeo-r1R, DimCont-r1R, Fact-r2L, Fact-r3L, Fact-r4R, Fact-r5R, DimGrp-r1L, DimAlim-r1L} {%
+      \fill[pbiLine] (\pt) circle (1.7pt);
+    }%
+
+    \node[anchor=south west, font=\sffamily\bfseries\scriptsize, text=pbiLine!65!black, inner sep=1.5pt] at (DimGeo-r1R) {1};
+    \node[anchor=south west, font=\sffamily\bfseries\scriptsize, text=pbiLine!65!black, inner sep=1.5pt] at (DimCont-r1R) {1};
+    \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=pbiLine!65!black, inner sep=1.5pt] at (Fact-r2L) {*};
+    \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=pbiLine!65!black, inner sep=1.5pt] at (Fact-r3L) {*};
+    \node[anchor=south west, font=\sffamily\bfseries\scriptsize, text=pbiLine!65!black, inner sep=1.5pt] at (Fact-r4R) {*};
+    \node[anchor=south west, font=\sffamily\bfseries\scriptsize, text=pbiLine!65!black, inner sep=1.5pt] at (Fact-r5R) {*};
+    \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=pbiLine!65!black, inner sep=1.5pt] at (DimGrp-r1L) {1};
+    \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=pbiLine!65!black, inner sep=1.5pt] at (DimAlim-r1L) {1};
+  \end{tikzpicture}
+  \caption{Schema a stella del modello Power BI in Power Query M: la tabella centrale dei fatti \texttt{Fact\_Contaminazioni} (15 colonne, estesa in DAX con le misure e le due colonne multi-analita) è collegata tramite relazioni \texttt{1:N} alle quattro dimensioni \texttt{Dim\_Geografia}, \texttt{Dim\_Contaminanti}, \texttt{Dim\_GruppiAlimentari} e \texttt{Dim\_Alimenti}.}
+  \label{fig:powerbi_data_model}
+\end{figure}
 
 \subsection{Gestione dei Valori Nulli in \texttt{ResultValue} e Modello DAX}
 Il campo \texttt{ResultValue} presenta 959.424 rilevazioni positive (\texttt{> 0}), 1.461.721 sotto la soglia di rilevabilità (\texttt{= 0}, \texttt{< LOD}) e 3.330 valori mancanti (\texttt{null}, 0,14\%). Poiché i record nulli non indicano l'esito del test, la misura DAX \texttt{Tasso di Positività \%} li esclude dal denominatore tramite \texttt{NOT(ISBLANK(Fact\_Contaminazioni[ResultValue]))}:

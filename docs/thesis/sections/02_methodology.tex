@@ -143,12 +143,12 @@ La Tabella~\ref{tab:fda_data_dictionary} documenta le 17 colonne originali del f
 \rowcolor{white}
 \textbf{Colonna originale} & \textbf{Ruolo Tableau} & \textbf{Significato} \\
 \midrule
-\texttt{FEI Number} & Dim.\ (Testo) & Codice FDA dello stabilimento produttivo (\textit{FDA Establishment Identifier}, 10.276 stabilimenti distinti). \\
-\texttt{Recalling Firm Name} & Dim.\ (\texttt{Ragione Sociale Notificante}) & Denominazione grezza dell'azienda notificante (10.991 varianti testuali). \\
-\texttt{Product Type} & Dim.\ (\texttt{Tipo Prodotto}) & Macro-comparto FDA: \textit{Devices} (40.311), \textit{Food/Cosmetics} (29.907), \textit{Drugs} (18.048), \textit{Biologics} (12.598), \textit{Veterinary} (3.664), \textit{Tobacco} (9). \\
+\texttt{FEI Number} & Dim.\ (Numero FEI) & Codice FDA dello stabilimento produttivo (\textit{FDA Establishment Identifier}). \\
+\texttt{Recalling Firm Name} & Dim.\ (\texttt{Ragione Sociale Notificante}) & Denominazione grezza dell'azienda notificante. \\
+\texttt{Product Type} & Dim.\ (\texttt{Tipo Prodotto}) & Macro-comparto FDA: \textit{Devices}, \textit{Food/Cosmetics}, \textit{Drugs}, \textit{Biologics}, \textit{Veterinary}, \textit{Tobacco}. \\
 \texttt{Product Classification} & Dim.\ (\texttt{Classe Prodotto}) & Severità clinica per singolo prodotto (\textit{Class I/II/III}). \\
-\texttt{Status} & Dim.\ (\texttt{Stato}) & Stato del richiamo: \textit{Terminated} (84.502), \textit{Ongoing} (18.555) e \textit{Completed} (1.480). \\
-\texttt{Distribution Pattern} & Dim.\ testuale & Testo libero dell'estensione geografica di mercato (22.485 stringhe distinte). \\
+\texttt{Status} & Dim.\ (\texttt{Stato}) & Stato del richiamo: \textit{Terminated}, \textit{Ongoing} e \textit{Completed}. \\
+\texttt{Distribution Pattern} & Dim.\ testuale (Modello di distribuzione) & Testo libero dell'estensione geografica di mercato (22.485 stringhe distinte). \\
 \texttt{Recalling Firm City} & Geo (\texttt{Città Notificante}) & Città della sede aziendale notificante (3.511 valori testuali distinti). \\
 \texttt{Recalling Firm State} & Geo (\texttt{Stato Notificante}) & Stato o territorio USA della sede notificante (54 valori grezzi, inclusi 5.407 segnaposto \texttt{"-"} extra-USA). \\
 \texttt{Recalling Firm Country} & Geo (\texttt{Nazione Notificante}) & Paese della sede aziendale notificante (57 nazioni; 94,83\% USA). \\

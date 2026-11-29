@@ -493,7 +493,7 @@
     
     [Notifiche]:
     LOAD
-        NotificationID,
+        Text(NotificationID)                                          AS NotificationID ,
         ApplyMap('Map_CategoriaProdotto', _cat,         _cat)         AS CategoriaProdotto,
         ApplyMap('Map_TipoProdotto',      _type,        _type)        AS TipoProdotto,
         _subject                                                      AS OggettoAllerta,
@@ -509,7 +509,7 @@
         _hazards;
     
     LOAD
-        SubField(_riga_pulita, Chr(254), 1)                                            AS NotificationID,
+        Text(Trim(SubField(_riga_pulita, Chr(254), 1)))                                AS NotificationID,
         SubField(_riga_pulita, Chr(254), 2)                                            AS _cat,
         SubField(_riga_pulita, Chr(254), 3)                                            AS _type,
         SubField(_riga_pulita, Chr(254), 4)                                            AS _subject,

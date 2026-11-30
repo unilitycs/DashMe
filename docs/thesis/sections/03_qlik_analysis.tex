@@ -1,7 +1,7 @@
-\chapter{Analisi Qlik Sense: Sistema Europeo di Allerta Rapida RASFF}
+\chapter{Analisi Qlik Cloud: Sistema Europeo di Allerta Rapida RASFF}
 \label{chap:qlik}
 
-Questo capitolo espone i risultati ottenuti in \textit{Qlik Sense} sul dataset RASFF (\texttt{data/raw/\-RASFF\_\-window.csv}): 11.788 notifiche distinte nel periodo 2012--2025 (visualizzate come 11.787 nelle viste Qlik a causa della collisione numerica tra \texttt{2025.1021} e \texttt{2025.10210}). L'applicazione si articola in quattro dashboard dedicate a sintesi esecutiva, geopolitica dei respingimenti, matrice alimenti-contaminanti e tracciabilità della filiera.
+Questo capitolo espone i risultati ottenuti in \textit{Qlik Cloud} sul dataset RASFF (\texttt{data/raw/\-RASFF\_\-window.csv}): 11.788 notifiche distinte nel periodo 2012--2025 (visualizzate come 11.787 nelle viste Qlik a causa della collisione numerica tra \texttt{2025.1021} e \texttt{2025.10210}). L'applicazione si articola in quattro dashboard dedicate a sintesi esecutiva, geopolitica dei respingimenti, matrice alimenti-contaminanti e tracciabilità della filiera.
 
 % ============================================================================
 \section{Dashboard 1: Sintesi Esecutiva e Valutazione dei Rischi}
@@ -16,7 +16,7 @@ Il primo foglio (\textit{``Sintesi Esecutiva e Valutazione dei Rischi''}, Figura
     \item \textbf{Totale Paesi di Origine}: 141 Paesi monitorati alle frontiere e sul mercato interno europeo.
 \end{itemize}
 
-\dashboardfig{qlik_sintesi_esecutiva.png}{Dashboard 1 Qlik Sense: Sintesi Esecutiva e Valutazione dei Rischi.}{fig:qlik_dash1}
+\dashboardfig{qlik_sintesi_esecutiva.png}{Dashboard 1 Qlik Cloud: Sintesi Esecutiva e Valutazione dei Rischi.}{fig:qlik_dash1}
 
 \subsection{Profilo di Gravità del Rischio e Incidenza dei Macro-Settori}
 Il grafico a torta su \texttt{LivelloRischio} mostra che oltre tre notifiche su quattro ricadono nelle fasce di maggiore criticità (77,4\% sommando \textit{Grave} al 66,8\% e \textit{Potenzialmente grave} al 10,6\%); seguono \textit{Non grave} (13,8\%), \textit{Rischio potenziale} (8,0\%) e \textit{Nessun rischio} (0,8\%).
@@ -38,7 +38,7 @@ Il grafico combinato \textit{``Trend Storico Notifiche e \% Rischio Grave''} tra
 
 Il secondo foglio (\textit{``Geopolitica dei Controlli e Respingimenti Frontalieri''}, Figura~\ref{fig:qlik_dash2}) analizza la provenienza geografica delle segnalazioni e l'efficacia della barriera doganale UE, con filtri su \texttt{Anno Notifica}, \texttt{Tipologia Prodotto}, \texttt{Livello di Rischio} e \texttt{Categoria Merceologica}.
 
-\dashboardfig{qlik_geopolitica_controlli.png}{Dashboard 2 Qlik Sense: Geopolitica dei Controlli e Respingimenti Frontalieri.}{fig:qlik_dash2}
+\dashboardfig{qlik_geopolitica_controlli.png}{Dashboard 2 Qlik Cloud: Geopolitica dei Controlli e Respingimenti Frontalieri.}{fig:qlik_dash2}
 
 \subsection{Mappa Globale delle Origini e Barriera Doganale}
 La mappa coropletica per \texttt{Paese d'Origine} (scala 1--1.478) vede al primo posto la \textbf{Polonia} (1.478 notifiche), seguita da \textbf{India}, \textbf{Turchia}, \textbf{Francia}, \textbf{Cina}, \textbf{Spagna}, \textbf{Germania}, \textbf{Italia}, \textbf{Brasile} e \textbf{Stati Uniti}, a indicare il peso congiunto di esportatori extra-UE e poli produttivi intra-comunitari.
@@ -69,14 +69,14 @@ La matrice a bolle nella parte inferiore correla \textit{Totale Notifiche} e \te
 
 La terza dashboard (\textit{``Matrici Alimentari, Pericoli Chimici e Biologici''}, Figura~\ref{fig:qlik_dash3}) incrocia i singoli agenti contaminanti con la stagionalità mensile e le categorie di prodotto, con filtri per \texttt{Anno Notifica}, \texttt{Tipologia Notifica}, \texttt{Livello di Rischio} e \texttt{Paese d'Origine}.
 
-\dashboardfig{qlik_matrici_alimentari.png}{Dashboard 3 Qlik Sense: Matrici Alimentari, Pericoli Chimici e Biologici.}{fig:qlik_dash3}
+\dashboardfig{qlik_matrici_alimentari.png}{Dashboard 3 Qlik Cloud: Matrici Alimentari, Pericoli Chimici e Biologici.}{fig:qlik_dash3}
 
 \subsection{Graduatoria dei Top 15 Contaminanti Specifici}
 La treemap dei contaminanti si basa sull'unificazione dei sierotipi di \textit{Salmonella} tramite \texttt{WildMatch} nello script di caricamento. La Tabella~\ref{tab:qlik_top15_contaminants} riporta i primi 15 contaminanti per numero di notifiche.
 
 \begin{table}[htbp]
 \centering
-\caption{Primi 15 contaminanti specifici per volume di allerte rilevati nella treemap della Dashboard~3 (Qlik Sense).}
+\caption{Primi 15 contaminanti specifici per volume di allerte rilevati nella treemap della Dashboard~3 (Qlik Cloud).}
 \label{tab:qlik_top15_contaminants}
 \begin{tabularx}{\textwidth}{@{}rXlr@{}}
 \toprule
@@ -121,7 +121,7 @@ La mappa di calore inferiore incrocia sei macro-categorie di prodotto con otto f
 
 L'ultimo foglio (\textit{``Tracciabilità, Rete di Distribuzione \& Supply Chain''}, Figura~\ref{fig:qlik_dash4}) esamina l'attività istruttoria degli Stati notificanti e i collegamenti transfrontalieri tra origine e segnalazione, con filtri su \texttt{Anno}, \texttt{LivelloRischio}, \texttt{PaeseOrigine} e \texttt{PaeseDestinazione}.
 
-\dashboardfig{qlik_tracciabilita_supply_chain.png}{Dashboard 4 Qlik Sense: Tracciabilità, Rete di Distribuzione e Supply Chain.}{fig:qlik_dash4}
+\dashboardfig{qlik_tracciabilita_supply_chain.png}{Dashboard 4 Qlik Cloud: Tracciabilità, Rete di Distribuzione e Supply Chain.}{fig:qlik_dash4}
 
 \subsection{Attività di Follow-Up e Gestione Operativa del Rischio Grave}
 La classifica per \textit{Richieste di Follow-Up} è guidata da \textbf{Germania} ($\approx 404$) e \textbf{Belgio} ($\approx 267$), seguiti da \textbf{Polonia} ($\approx 158$), \textbf{Italia} ($\approx 125$), \textbf{Paesi Bassi} ($\approx 117$), \textbf{Austria} ($\approx 81$), \textbf{Finlandia} ($\approx 76$), \textbf{Francia} ($\approx 70$), \textbf{Lituania} ($\approx 67$) e dal gruppo aggregato \textit{Altri} ($\approx 480$).
@@ -135,4 +135,4 @@ Il diagramma di Sankey inferiore collega i cinque principali Paesi di origine --
     \item \textbf{Auto-notifica e prossimità intra-UE}: per Polonia e Francia prevalgono le segnalazioni delle autorità nazionali interne e dei partner confinanti (rispettivamente Lituania e Belgio).
 \end{itemize}
 
-\keyinsight{Evidenza chiave -- Qlik Sense}{Le notifiche RASFF mostrano la compresenza di flussi extra-UE concentrati sui principali gateway e di controlli intra-UE di prossimità; il rischio biologico emerge soprattutto nell'associazione tra pollame e \textit{Salmonella spp.}}
+\keyinsight{Evidenza chiave -- Qlik Cloud}{Le notifiche RASFF mostrano la compresenza di flussi extra-UE concentrati sui principali gateway e di controlli intra-UE di prossimità; il rischio biologico emerge soprattutto nell'associazione tra pollame e \textit{Salmonella spp.}}

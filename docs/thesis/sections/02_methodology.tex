@@ -192,17 +192,17 @@ La Tabella~\ref{tab:calculated_fields} riepiloga i 9 campi calcolati effettivame
 \subsection{Normalizzazione, Granularità e Regole Lessicali in Tableau}
 Sebbene il foglio \texttt{data/recalls.xlsx} non presenti celle tecnicamente vuote, i campi geografici e testuali contengono segnaposti (\texttt{"-"}, \texttt{"Unknown"}, \texttt{"N/A"}) che richiedono una bonifica mirata prima della rappresentazione visiva. La preparazione impiegata nelle tre dashboard (9 campi calcolati e alias di dominio) interviene su tre piani:
 \begin{enumerate}
-    \item \textbf{Pulizia anagrafico-geografica e localizzazione}: \texttt{Ragione Sociale (Pulita)} converte in maiuscolo \texttt{Recalling Firm Name} rimuovendo punteggiatura e suffissi societari (\texttt{INCORPORATED}, \texttt{CORPORATION}, \texttt{INC}, \texttt{LLC}), consolidando 10.991 varianti grezze in 10.113 entità; \texttt{Stato Notificante (Pulito)} trasforma in \texttt{NULL} i 5.407 segnaposto \texttt{"-"} extra-USA (oltre a \texttt{"N/A"} e stringhe vuote) e traduce \texttt{District of Columbia}, restituendo 53 entità statali e territoriali valide. Completano la localizzazione gli alias configurati in Tableau su \texttt{Product Type}, \texttt{Product Classification}, \texttt{Status} e \texttt{Recalling Firm State} (ricordando che gli alias modificano solo la resa visiva mentre le formule leggono i valori inglesi grezzi);
+    \item \textbf{Pulizia anagrafico-geografica e localizzazione}: \texttt{Ragione Sociale (Pulita)} converte in maiuscolo \texttt{Recalling Firm Name} rimuovendo punteggiatura e suffissi societari (\texttt{INCORPORATED}, \texttt{CORPORATION}, \texttt{INC}, \texttt{LLC}); \texttt{Stato Notificante (Pulito)} trasforma in \texttt{NULL} i segnaposto \texttt{"-"} extra-USA (oltre a \texttt{"N/A"} e stringhe vuote) e traduce \texttt{District of Columbia}, restituendo 53 entità statali e territoriali valide. Completano la localizzazione gli alias configurati in Tableau su \texttt{Product Type}, \texttt{Product Classification}, \texttt{Status} e \texttt{Recalling Firm State} (ricordando che gli alias modificano solo la resa visiva mentre le formule leggono i valori in inglese);
     \item \textbf{Scelta di granularità e metriche}: \texttt{Product ID} fonda la metrica volumetrica \texttt{Conteggio prodotti} (\texttt{COUNT([Product ID])}), mentre \texttt{Event ID} alimenta il conteggio distinto degli eventi (\texttt{CNTD(ID Evento)}); \texttt{Center Classification Date} regola le serie storiche annuali e il filtro temporale. Poiché \texttt{Product Classification} ed \texttt{Event Classification} divergono su 2.735 righe, le viste volumetriche per articolo adottano coerentemente \texttt{Product Classification} \citep{fda_recall_classes} (Classe~I = 20.165 [19,29\%], Classe~II = 75.339 [72,07\%], Classe~III = 9.033 [8,64\%]);
-    \item \textbf{Scomposizione 1NF ed estrazione lessicale}: \texttt{Tipo Prodotto (Atomico)} separa \texttt{Food/Cosmetics} (29.907 righe) mediante 11 parole chiave su \texttt{LOWER([Product Description])}, isolando i 170 \textit{Cosmetici} dai 29.737 prodotti di \textit{Cibo e Bevande}; \texttt{Categoria Ragione di Richiamo} applica una cascata ordinata \texttt{IF/ELSEIF} su \texttt{LOWER([Reason for Recall])} in cui le condizioni sui principi attivi farmaceutici precedono il controllo generico su \texttt{"undeclared"} per evitare falsi positivi nella classe degli allergeni; \texttt{Dettaglio Allergene} combina 7 flag booleani (\texttt{IIF(CONTAINS(...), 1, 0)}) per rilevare i richiami multi-allergene (con la collisione tra \texttt{"peanut"} e \texttt{"nut"} analizzata nella Sezione~\ref{sec:disc_limits}); \texttt{Tipo Packaging} e \texttt{Modalità Conservazione} estraggono da \texttt{Product Description} rispettivamente le 4 famiglie di materiale e i regimi termici; infine, \texttt{Portata Distributiva} classifica l'ampiezza della rete a partire da \texttt{Distribution Pattern}.
+    \item \textbf{Scomposizione 1NF ed estrazione lessicale}: \texttt{Tipo Prodotto (Atomico)} separa \texttt{Food/Cosmetics} mediante 11 parole chiave su \texttt{LOWER([Product Description])}, isolando i \textit{Cosmetici} dai prodotti di \textit{Cibo e Bevande}; \texttt{Categoria Ragione di Richiamo} applica una cascata ordinata \texttt{IF/ELSEIF} su \texttt{LOWER([Reason for Recall])} in cui le condizioni sui principi attivi farmaceutici precedono il controllo generico su \texttt{"undeclared"} per evitare falsi positivi nella classe degli allergeni; \texttt{Dettaglio Allergene} combina 7 flag booleani (\texttt{IIF(CONTAINS(...), 1, 0)}) per rilevare i richiami multi-allergene (con la collisione tra \texttt{"peanut"} e \texttt{"nut"} analizzata nella Sezione~\ref{sec:disc_limits}); \texttt{Tipo Packaging} e \texttt{Modalità Conservazione} estraggono da \texttt{Product Description} rispettivamente le 4 famiglie di materiale e i regimi termici; infine, \texttt{Portata Distributiva} classifica l'ampiezza della rete a partire da \texttt{Distribution Pattern}.
 \end{enumerate}
 
 % ============================================================================
-\section{Pipeline Power BI, Star Schema e Modello DAX EFSA / WHO GEMS}
+\section{Pipeline Power BI e Modello DAX EFSA / WHO GEMS}
 \label{sec:method_powerbi}
 % ============================================================================
 
-Il terzo modulo elabora i dati di sorveglianza chimica europea EFSA / WHO GEMS (\texttt{data/raw/Contamination\_\-european\_\-food.csv}) \citep{who_gems_efsa}: 2.424.475 rilevazioni su 18 colonne nel periodo 1984--2017, con 33 entità geografiche, 50 contaminanti, 22 gruppi alimentari e 348 alimenti distinti. Il file CSV grezzo (516,6~MB) viene compresso dal motore VertiPaq in \texttt{src/PowerBI/powerdash.pbix} fino a 69,3~MB ($-86,6\%$).
+Il terzo modulo elabora i dati di sorveglianza chimica europea EFSA / WHO GEMS \citep{who_gems_efsa} con oltre 2 milioni di rilevazioni su 18 colonne, nel periodo 1984--2017.
 
 \subsection{Dizionario Dati del Tracciato Sorgente EFSA / WHO GEMS}
 La Tabella~\ref{tab:efsa_data_dictionary} descrive le 18 colonne del tracciato originale, indicandone la destinazione nello \textit{Star Schema} e il significato; le trasformazioni in Power Query M e il modello DAX sono illustrati nelle sottosezioni successive.
@@ -220,22 +220,22 @@ La Tabella~\ref{tab:efsa_data_dictionary} descrive le 18 colonne del tracciato o
 \textbf{Colonna originale} & \textbf{Destinazione} & \textbf{Significato} \\
 \midrule
 \texttt{Contamination\-IndividualID} & \texttt{Fact\_Contaminazioni} (\texttt{Int64}) & Chiave primaria della singola determinazione analitica di laboratorio. \\
-\texttt{FoodID} & \texttt{Fact} $\leftrightarrow$ \texttt{Dim\_Alimenti} (\texttt{Int64}) & Identificativo univoco dell'alimento campionato (348 valori distinti). \\
-\texttt{FoodName} & \texttt{Dim\_Alimenti} (\texttt{FoodName\_EN}) & Denominazione inglese dell'alimento campionato (348 voci distinte). \\
+\texttt{FoodID} & \texttt{Fact} $\leftrightarrow$ \texttt{Dim\_Alimenti} (\texttt{Int64}) & Identificativo univoco dell'alimento campionato. \\
+\texttt{FoodName} & \texttt{Dim\_Alimenti} (\texttt{FoodName\_EN}) & Denominazione inglese dell'alimento campionato. \\
 \texttt{FoodEx2Code} & \texttt{Fact\_Contaminazioni} & Codice gerarchico EFSA \textbf{FoodEx2} della matrice alimentare (es.\ \texttt{A00JM}). \\
 \texttt{WHO\_Food\_Code} & \texttt{Fact\_Contaminazioni} & Codice alimentare standard OMS / Codex Alimentarius (es.\ \texttt{VC 0424}). \\
 \texttt{GEMSFoodName} & \textit{Rimossa in ETL} & Denominazione GEMS/Food dell'alimento campionato. \\
-\texttt{FoodGroupID} & \texttt{Fact} $\leftrightarrow$ \texttt{Dim\_\-Gruppi\-Alimentari} & Identificativo del macro-gruppo alimentare (22 gruppi distinti). \\
+\texttt{FoodGroupID} & \texttt{Fact} $\leftrightarrow$ \texttt{Dim\_\-Gruppi\-Alimentari} & Identificativo del macro-gruppo alimentare. \\
 \texttt{FoodGroupName} & \texttt{Dim\_\-Gruppi\-Alimentari} & Denominazione inglese del macro-gruppo alimentare. \\
-\texttt{CountryID} & \texttt{Fact} $\leftrightarrow$ \texttt{Dim\_Geografia} & Chiave geografica: 32 Stati nazionali più codice \texttt{333} dell'aggregato OMS (804.987 righe). \\
+\texttt{CountryID} & \texttt{Fact} $\leftrightarrow$ \texttt{Dim\_Geografia} & Chiave geografica: 32 Stati nazionali più codice \texttt{333} dell'aggregato OMS. \\
 \texttt{CountryName} & \texttt{Dim\_Geografia} & Denominazione inglese dell'entità geografica. \\
 \texttt{RegionCode} & \textit{Rimossa in ETL} & Codice regionale OMS dell'area di sorveglianza (costante \texttt{"EUR"}). \\
-\texttt{ContaminantID} & \texttt{Fact} $\leftrightarrow$ \texttt{Dim\_Contaminanti} & Codice dell'analita chimico (50 valori distinti, incluso \texttt{0} per \textit{Other}). \\
+\texttt{ContaminantID} & \texttt{Fact} $\leftrightarrow$ \texttt{Dim\_Contaminanti} & Codice dell'analita chimico (dove \texttt{0} indica \textit{Other}). \\
 \texttt{ContaminantName} & \texttt{Dim\_Contaminanti} & Denominazione inglese dell'analita chimico. \\
-\texttt{SerialNumber} & \texttt{Fact\_Contaminazioni} (\texttt{text}) & Codice identificativo del campione fisico sottoposto ad analisi (11.107 valori assenti). \\
+\texttt{SerialNumber} & \texttt{Fact\_Contaminazioni} (\texttt{text}) & Codice identificativo del campione fisico sottoposto ad analisi. \\
 \texttt{UnitID} & \texttt{Fact\_Contaminazioni} (\texttt{Int64}) & Codice dell'unità di misura associata alla rilevazione (4 valori: \texttt{1}, \texttt{2}, \texttt{3}, \texttt{4}). \\
 \texttt{UnitName} & \textit{Rimossa in ETL} & Etichetta testuale dell'unità di misura (\texttt{"ug/kg"} sull'intero tracciato). \\
-\texttt{ResultValue} & \texttt{Fact\_Contaminazioni} (\texttt{number}) & Concentrazione misurata: \texttt{0} se sotto la soglia di rilevabilità ($<$ LOD, 1.461.721 righe), $>0$ se positiva (959.424) o mancante (3.330). \\
+\texttt{ResultValue} & \texttt{Fact\_Contaminazioni} (\texttt{number}) & Concentrazione misurata: \texttt{0} se sotto la soglia di rilevabilità ($<$ LOD, $>0$ se positiva o mancante. \\
 \texttt{Year} & \texttt{Fact\_Contaminazioni} (\texttt{Int64}) & Anno della rilevazione (1984--2017). \\
 \bottomrule
 \end{tabularx}
@@ -244,12 +244,17 @@ La Tabella~\ref{tab:efsa_data_dictionary} descrive le 18 colonne del tracciato o
 \subsection{Star Schema in Power Query M}
 Seguendo la metodologia dimensionale \citep{powerbi_docs}, gli script in \texttt{src/PowerBI/queries/} costruiscono una tabella dei fatti e quattro dimensioni collegate tramite relazioni \texttt{1:N} (Figura~\ref{fig:powerbi_data_model}); le anagrafiche di geografia, contaminanti e alimenti sono definite direttamente in memoria tramite costruttori \texttt{\#table} per evitare scansioni ripetute del CSV da 516,6~MB:
 \begin{enumerate}
-    \item \textbf{\texttt{Fact\_Contaminazioni}} (\texttt{2.424.475} righe $\times$ \texttt{15} colonne): rimuove le 3 colonne costanti o ridondanti (\texttt{GEMSFoodName}, identica al 100\% a \texttt{FoodName}; \texttt{RegionCode = "EUR"}; \texttt{UnitName = "ug/kg"}) e i 3 campi testuali normalizzati nelle dimensioni (\texttt{CountryName}, \texttt{FoodGroupName}, \texttt{ContaminantName}). Mantiene invece \texttt{UnitID} (\texttt{1..4}) poiché, nonostante \texttt{UnitName} riporti sempre \texttt{"ug/kg"}, i record con \texttt{UnitID = 1} presentano una scala eterogenea responsabile dell'anomalia sul 95\textdegree{} percentile della Francia (Sezione~\ref{sec:disc_limits}). Tipizza gli identificativi a \texttt{Int64}, converte \texttt{ResultValue} con cultura \texttt{"en-US"} (per il separatore decimale punto), bonifica \texttt{SerialNumber} tramite \texttt{Text.Trim} e conversione delle stringhe vuote in \texttt{null} (abilitando il conteggio dei campioni fisici e l'analisi multi-residuo), e genera infine \texttt{Esito Analisi}, \texttt{Is\_Positive} e \texttt{Fascia Concentrazione} in 7 classi (\texttt{0. Dato Mancante}--\texttt{6. Critica (>1.000)});
-    \item \textbf{\texttt{Dim\_Geografia}} (\texttt{33} $\times$ \texttt{5}): distingue i 32 Stati nazionali dall'aggregato \texttt{WHO European Region} (\texttt{CountryID = 333}, con \texttt{Country\_Geo\_EN = null}), normalizza i suffissi ONU (es.\ \texttt{United Kingdom ... (the)} $\to$ \texttt{United Kingdom}; \texttt{Czech Republic (the)} $\to$ \texttt{Czechia}) e affianca \texttt{Paese (IT)};
-    \item \textbf{\texttt{Dim\_Contaminanti}} (\texttt{50} $\times$ \texttt{5}): traduce i nomi in \texttt{Contaminante (IT)}, raggruppa gli analiti in 5 famiglie tramite \texttt{Famiglia Contaminante} e isola la voce \texttt{Other} (\texttt{ContaminantID = 0}) mediante \texttt{Contaminante Specifico};
-    \item \textbf{\texttt{Dim\_GruppiAlimentari}} (\texttt{22} $\times$ \texttt{4}): estrae e deduplica dal CSV i 22 gruppi alimentari (codici \texttt{1..23} escluso il \texttt{17}), affiancando a \texttt{Gruppo Alimentare (IT)} l'etichetta compatta \texttt{Gruppo Alimentare (breve)} per evitare troncamenti nel \textit{Decomposition Tree};
-    \item \textbf{\texttt{Dim\_Alimenti}} (\texttt{348} $\times$ \texttt{3}): associa \texttt{FoodID}, \texttt{FoodName\_EN} e la traduzione \texttt{Alimento (IT)}.
-\end{enumerate}
+    
+    \item \textbf{\texttt{Fact\_Contaminazioni}}: rimuove le 3 colonne costanti o ridondanti (\texttt{GEMSFoodName}, identica a \texttt{FoodName}; \texttt{RegionCode = "EUR"}; \texttt{UnitName = "ug/kg"}) e i 3 campi testuali normalizzati nelle dimensioni (\texttt{CountryName}, \texttt{FoodGroupName}, \texttt{ContaminantName}). Mantiene invece \texttt{UnitID} (\texttt{1..4}) poiché, nonostante \texttt{UnitName} riporti sempre \texttt{"ug/kg"}, i record con \texttt{UnitID = 1} presentano una scala eterogenea responsabile dell'anomalia sul 95\textdegree{} percentile della Francia (Sezione~\ref{sec:disc_limits}). Tipizza gli identificativi a \texttt{Int64}, converte \texttt{ResultValue} con cultura \texttt{"en-US"} (per il separatore decimale punto), bonifica \texttt{SerialNumber} tramite \texttt{Text.Trim} e conversione delle stringhe vuote in \texttt{null} (abilitando il conteggio dei campioni fisici e l'analisi multi-residuo), e genera infine \texttt{Esito Analisi}, \texttt{Is\_Positive} e \texttt{Fascia Concentrazione} in 7 classi (\texttt{0. Dato Mancante}--\texttt{6. Critica (>1.000)});
+    
+    \item \textbf{\texttt{Dim\_Geografia}}: distingue i 32 Stati nazionali dall'aggregato \texttt{WHO European Region} (\texttt{CountryID = 333}, con \texttt{Country\_Geo\_EN = null}), normalizza i suffissi ONU (es.\ \texttt{United Kingdom ... (the)} $\to$ \texttt{United Kingdom}; \texttt{Czech Republic (the)} $\to$ \texttt{Czechia}) e affianca \texttt{Paese (IT)};
+    
+    \item \textbf{\texttt{Dim\_Contaminanti}}: traduce i nomi in \texttt{Contaminante (IT)}, raggruppa gli analiti in 5 famiglie tramite \texttt{Famiglia Contaminante} e isola la voce \texttt{Other} (\texttt{ContaminantID = 0}) mediante \texttt{Contaminante Specifico};
+    
+    \item \textbf{\texttt{Dim\_GruppiAlimentari}}: estrae e deduplica dal CSV i 22 gruppi alimentari (codici \texttt{1..23} escluso il \texttt{17}), affiancando a \texttt{Gruppo Alimentare (IT)} l'etichetta compatta \texttt{Gruppo Alimentare (breve)} per evitare troncamenti nel \textit{Decomposition Tree};
+    
+    \item \textbf{\texttt{Dim\_Alimenti}}: associa \texttt{FoodID}, \texttt{FoodName\_EN} e la traduzione \texttt{Alimento (IT)}. \\
+\end{enumerate} 
 
 \begin{figure}[htbp]
   \centering
@@ -347,36 +352,36 @@ Il campo \texttt{ResultValue} presenta 959.424 rilevazioni positive (\texttt{> 0
 \end{equation}
 evitando la sottostima che deriverebbe dall'inclusione delle righe nulle ($959.424 / 2.424.475 = 39,57\%$). Il modello definisce inoltre \texttt{Totale Analisi}, \texttt{Campioni Fisici Distinti}, \texttt{Analisi Positive (> LOD)}, \texttt{Concentrazione P95 Positivi ($\mu\text{g/kg}$)}, \texttt{Positività Benchmark Generale \%} e due colonne su \texttt{SerialNumber} (\texttt{Analiti Testati sul Campione} e \texttt{Fascia Pannello Multi-Analita}) per l'analisi multi-residuo.
 
-% ============================================================================
-\section{Confronto Architetturale e Principi di Visual Analytics}
-\label{sec:method_comparison}
-% ============================================================================
+% % ============================================================================
+% \section{Confronto Architetturale e Principi di Visual Analytics}
+% \label{sec:method_comparison}
+% % ============================================================================
 
-La Tabella~\ref{tab:methodology_comparison} riepiloga le scelte delle tre pipeline in relazione al formato e alla granularità di ciascuna fonte.
+% La Tabella~\ref{tab:methodology_comparison} riepiloga le scelte delle tre pipeline in relazione al formato e alla granularità di ciascuna fonte.
 
-\begin{table}[htbp]
-\centering
-\caption{Confronto architetturale tra le tre pipeline Business Intelligence sviluppate nel progetto DashMe.}
-\label{tab:methodology_comparison}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Criterio} & \textbf{Qlik Cloud (RASFF)} & \textbf{Tableau (FDA)} & \textbf{Power BI (EFSA / OMS)} \\
-\midrule
-\textbf{Sorgente} & \texttt{data/raw/RASFF\_window.csv} (14 colonne) & \texttt{data/recalls.xlsx} (17 colonne) & \texttt{data/raw/Contamination\_} \texttt{european\_food.csv} (18 colonne) \\
-\addlinespace[2pt]
-\textbf{Volume dati} & 11.788 notifiche distinte (2012--2025; tipizzate con \texttt{Text(NotificationID)}) & 104.537 prodotti / 37.848 eventi (2012--2026) & 2.424.475 analisi; CSV 516,6~MB $\to$ 69,3~MB VertiPaq ($-86,6\%$) \\
-\addlinespace[2pt]
-\textbf{Paradigma modello} & Associativo \texttt{1:N}: \texttt{[Notifiche]} + 3 bridge (\texttt{Origin}, \texttt{Distribution}, \texttt{Hazards}) & Tabella analitica arricchita (9 campi calcolati in vista, alias di dominio) & Star Schema (1 Fact + 4 Dimensioni) con misure DAX \\
-\addlinespace[2pt]
-\textbf{Pipeline ETL} & Script Qlik: \texttt{[Raw]}, 9 \texttt{MAPPING LOAD}/\texttt{ApplyMap()}, \texttt{SubField()}, \texttt{Index()}; \textit{Set Analysis} & Campi calcolati Tableau: \texttt{IF/ELSEIF} lessicali e flag binari & 5 script Power Query M (\texttt{Fact\_*} e \texttt{Dim\_*}) + colonne su \texttt{SerialNumber} \\
-\addlinespace[2pt]
-\textbf{Qualità dati} & Gestione 56 righe CSV con \texttt{\textbackslash"} (4 con slittamento); \texttt{Null} geometrici e \texttt{Map\_Paesi\_Geometria} & Pulizia 10.991 $\to$ 10.113 aziende; distinzione \texttt{Product} vs \texttt{Event Class.} & Esclusione 3.330 \texttt{null} dal denominatore ($39,63\%$); separazione aggregato OMS \\
-\addlinespace[2pt]
-\textbf{Numero di viste} & 4 fogli interattivi (Dashboard~1--4) & 3 dashboard analitiche (4 fogli nella Dashboard~3 in \texttt{dashsmash3.twb}) & 3 pagine/dashboard (incluse AI/Key Influencers e Decomposition Tree) \\
-\bottomrule
-\end{tabularx}
-\end{table}
+% \begin{table}[htbp]
+% \centering
+% \caption{Confronto architetturale tra le tre pipeline Business Intelligence sviluppate nel progetto DashMe.}
+% \label{tab:methodology_comparison}
+% \small
+% \setlength{\tabcolsep}{4pt}
+% \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+% \toprule
+% \textbf{Criterio} & \textbf{Qlik Cloud (RASFF)} & \textbf{Tableau (FDA)} & \textbf{Power BI (EFSA / OMS)} \\
+% \midrule
+% \textbf{Sorgente} & \texttt{data/raw/RASFF\_window.csv} (14 colonne) & \texttt{data/recalls.xlsx} (17 colonne) & \texttt{data/raw/Contamination\_} \texttt{european\_food.csv} (18 colonne) \\
+% \addlinespace[2pt]
+% \textbf{Volume dati} & 11.788 notifiche distinte (2012--2025; tipizzate con \texttt{Text(NotificationID)}) & 104.537 prodotti / 37.848 eventi (2012--2026) & 2.424.475 analisi; CSV 516,6~MB $\to$ 69,3~MB VertiPaq ($-86,6\%$) \\
+% \addlinespace[2pt]
+% \textbf{Paradigma modello} & Associativo \texttt{1:N}: \texttt{[Notifiche]} + 3 bridge (\texttt{Origin}, \texttt{Distribution}, \texttt{Hazards}) & Tabella analitica arricchita (9 campi calcolati in vista, alias di dominio) & Star Schema (1 Fact + 4 Dimensioni) con misure DAX \\
+% \addlinespace[2pt]
+% \textbf{Pipeline ETL} & Script Qlik: \texttt{[Raw]}, 9 \texttt{MAPPING LOAD}/\texttt{ApplyMap()}, \texttt{SubField()}, \texttt{Index()}; \textit{Set Analysis} & Campi calcolati Tableau: \texttt{IF/ELSEIF} lessicali e flag binari & 5 script Power Query M (\texttt{Fact\_*} e \texttt{Dim\_*}) + colonne su \texttt{SerialNumber} \\
+% \addlinespace[2pt]
+% \textbf{Qualità dati} & Gestione 56 righe CSV con \texttt{\textbackslash"} (4 con slittamento); \texttt{Null} geometrici e \texttt{Map\_Paesi\_Geometria} & Pulizia 10.991 $\to$ 10.113 aziende; distinzione \texttt{Product} vs \texttt{Event Class.} & Esclusione 3.330 \texttt{null} dal denominatore ($39,63\%$); separazione aggregato OMS \\
+% \addlinespace[2pt]
+% \textbf{Numero di viste} & 4 fogli interattivi (Dashboard~1--4) & 3 dashboard analitiche (4 fogli nella Dashboard~3 in \texttt{dashsmash3.twb}) & 3 pagine/dashboard (incluse AI/Key Influencers e Decomposition Tree) \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}
 
-Sul piano della \textit{Visual Analytics}, i tre moduli applicano tre criteri comuni: la separazione dell'esplorazione in tre o quattro viste dedicate per livello di dettaglio; una codifica cromatica coerente con i gradi di rischio o concentrazione (livelli RASFF, Classe~I--III FDA, esiti e fasce EFSA); e la scelta della geometria in base al compito analitico (barre ordinate e impilate per i ranking, mappe depurate dalle geometrie mancanti per il territorio, grafici a bolle o dispersione per le relazioni tra volume e severità, alberi di scomposizione e componenti statistici per l'analisi gerarchica).
+% Sul piano della \textit{Visual Analytics}, i tre moduli applicano tre criteri comuni: la separazione dell'esplorazione in tre o quattro viste dedicate per livello di dettaglio; una codifica cromatica coerente con i gradi di rischio o concentrazione (livelli RASFF, Classe~I--III FDA, esiti e fasce EFSA); e la scelta della geometria in base al compito analitico (barre ordinate e impilate per i ranking, mappe depurate dalle geometrie mancanti per il territorio, grafici a bolle o dispersione per le relazioni tra volume e severità, alberi di scomposizione e componenti statistici per l'analisi gerarchica).

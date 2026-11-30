@@ -1,19 +1,19 @@
 \chapter{Conclusioni e Sviluppi Futuri}
 \label{chap:conclusions}
 
-Il progetto DashMe ha sviluppato dieci dashboard con Qlik Sense, Tableau e Power BI per analizzare tre fonti regolatorie con granularità e finalità diverse. I risultati mostrano il valore della modellazione e della visualizzazione specifiche per ciascuna fonte.
+Il progetto DashMe ha applicato Qlik Cloud, Tableau e Power BI a tre fonti regolatorie complementari della sicurezza alimentare --- notifiche europee RASFF, richiami statunitensi FDA e sorveglianza chimica EFSA / WHO GEMS --- integrando modellazione associativa, estrazione lessicale e schema dimensionale in un quadro unitario di Business Intelligence.
 
-Le domande di ricerca trovano le seguenti risposte:
+I risultati principali dei tre moduli possono essere sintetizzati come segue:
 \begin{itemize}
-    \item \textbf{RQ1 -- RASFF}: le notifiche descrivono flussi geografici e differenze tra rischio, respingimenti e distribuzione; l'analisi evidenzia inoltre la rilevanza della \textit{Salmonella} nelle matrici avicole.
-    \item \textbf{RQ2 -- FDA}: la frequenza dei richiami non coincide con la loro gravità, che varia tra settori e cause. Le viste sulla catena del freddo e sulla distribuzione aiutano a individuare criticità operative, con le classificazioni testuali da interpretare alla luce dei limiti documentati.
-    \item \textbf{RQ3 -- EFSA / WHO GEMS}: il volume di campionamento, il tasso di positività e la concentrazione descrivono dimensioni diverse del rischio; i risultati dipendono anche dalla selezione delle matrici e dall'omogeneità delle unità di misura.
-    \item \textbf{RQ4 -- Piattaforme}: Qlik Sense è adatto all'esplorazione associativa, Tableau alla visualizzazione esplorativa di dati testuali e Power BI alla modellazione dimensionale e all'analisi di grandi volumi. La scelta dipende dalla struttura del problema, non da una superiorità assoluta di uno strumento.
+    \item \textbf{RASFF (Qlik Cloud)}: oltre tre notifiche su quattro ricadono nelle fasce di rischio più critiche, ma solo il 10,6\% è intercettato alla frontiera; i flussi extra-UE convergono su pochi gateway logistici (Germania e Paesi Bassi), mentre sul piano biologico domina l'associazione tra \textit{Salmonella spp.} e filiera avicola.
+    \item \textbf{FDA (Tableau)}: frequenza e gravità divergono nettamente tra comparti sanitari (prevalenti per volume in Classe~II) e comparto alimentare (concentrato in Classe~I e guidato da \textit{Listeria} nella catena del freddo e \textit{Salmonella}); quasi il 18\% dei prodotti richiamati resta \textit{In corso} sul mercato.
+    \item \textbf{EFSA / WHO GEMS (Power BI)}: i tassi di positività dipendono fortemente dalle strategie di campionamento mirato e dai pannelli multi-residuo, con forte bioaccumulo di cadmio nelle frattaglie; gli alimenti per la prima infanzia mostrano una positività inferiore di oltre 12 punti al benchmark generale (24,73\% contro 37,0\%) e concentrazioni mediamente più basse, a eccezione delle code sui contaminanti di processo. \\
 \end{itemize}
 
-Gli sviluppi futuri prioritari sono:
+\noindent
+Sul piano evolutivo, i prossimi interventi prioritari riguardano:
 \begin{enumerate}
-    \item automatizzare l'aggiornamento delle fonti tramite API o feed ufficiali, mantenendo tracciabilità delle versioni;
-    \item correggere e validare le anomalie di classificazione, normalizzazione e unità di misura descritte nel Capitolo~\ref{chap:discussion};
-    \item valutare modelli predittivi per ciascun dominio. Un'eventuale analisi cross-dataset richiede prima chiavi e criteri di armonizzazione che consentano di collegare in modo verificabile le osservazioni.
+    \item la bonifica alla fonte di alcune anomalie emerse in analisi --- in particolare la normalizzazione metrologica dei record con \texttt{UnitID = 1} in EFSA e la disambiguazione delle regole testuali su allergeni, packaging e conservazione in ambito FDA;
+    \item l'automazione dell'aggiornamento periodico dai portali istituzionali con tracciabilità delle versioni estratte;
+    \item l'adozione di chiavi armonizzate di prodotto e lotto qualora si intenda abilitare in futuro un collegamento diretto tra sorveglianza analitica, allerte di frontiera e richiami post-vendita.
 \end{enumerate}

@@ -1,58 +1,38 @@
 \chapter{Analisi Power BI: Sorveglianza Chimica Europea EFSA / WHO GEMS}
 \label{chap:powerbi}
 
-Il terzo modulo applica Microsoft Power BI ai dati di sorveglianza chimica europea EFSA / WHO GEMS (\texttt{Contamination\_european\_food.csv}; esportazioni in \texttt{docs/PowerBI/dash1\_2.pdf} e \texttt{docs/PowerBI/dash3.pdf}). Adottando le definizioni di positività e le dimensioni illustrate nel Capitolo~\ref{chap:methodology}, le tre pagine esaminano rispettivamente la distribuzione geografica, i profili per filiera e fascia di concentrazione, e l'effetto dei pannelli multi-residuo.
+Il terzo modulo applica Microsoft Power BI ai dati di sorveglianza chimica europea EFSA / WHO GEMS secondo il modello definito nel Capitolo~\ref{chap:methodology}. L'analisi esamina la distribuzione geografica dei controlli nazionali (Dashboard~1), i profili per filiera e fascia di concentrazione con il focus sul \textit{baby food} (Dashboard~2 e variante dedicata) e l'effetto dei pannelli multi-residuo insieme alle due viste diagnostiche sui determinanti della positività (Dashboard~3, varianti~1 e~2).
 
 \section{Dashboard 1: Geopolitica della Sorveglianza Europea, Volume vs Positività ed Evoluzione Storica}
 \label{sec:powerbi_dash1}
 
-La prima dashboard (Figura~\ref{fig:powerbi_dash1}) analizza i controlli sui soli \textbf{32 Stati nazionali} tramite lo slicer \texttt{Tipo Entità Geografica = Stato Nazionale}, escludendo gli 804.987 record dell'aggregato \texttt{WHO European Region} per evitare distorsioni di scala. Lo slicer \texttt{Famiglia Contaminante} include tutte e cinque le classi.
+La prima dashboard (Figura~\ref{fig:powerbi_dash1}) isola i controlli dei soli \textbf{32 Stati nazionali}, escludendo gli 804.987 record dell'aggregato regionale \texttt{WHO European Region} per evitare distorsioni di scala: su \textbf{1,62Mln} di determinazioni (\texttt{1.619.488} analisi su \texttt{724,23K} campioni fisici e \texttt{702.037} positività), il tasso di positività nazionale raggiunge il \textbf{43,44\%}, superiore al 39,63\% calcolato sull'intero archivio.
 
 \dashboardfig{powerbi_dash1.png}{Dashboard 1 Power BI: Geopolitica della Sorveglianza Europa, Paradigma Volume vs Positività e Evoluzione Storica.}{fig:powerbi_dash1}
 
-Le quattro schede KPI in testata sintetizzano il sottoinsieme nazionale:
+Il confronto tra volume, positività e concentrazioni mette in luce posizionamenti opposti:
 \begin{itemize}
-    \item \textbf{Totale Analisi}: 1,62Mln (1.619.488 determinazioni);
-    \item \textbf{Campioni Fisici Distinti}: 724,23K matrici fisiche;
-    \item \textbf{Conteggio di Paese (IT)}: 32 Stati nazionali;
-    \item \textbf{Tasso di Positività \%}: 43,44\% (superiore al 39,63\% globale proprio per l'esclusione dell'aggregato regionale OMS).
+    \item \textbf{Volume vs campionamento mirato}: nel grafico a dispersione la \textbf{Germania} guida per volume ($\approx 638\text{K}$ analisi) mantenendo una positività del 38,1\% (sotto la soglia media), mentre i Paesi nordici --- \textbf{Finlandia} ($\approx 85\%$), \textbf{Svezia} ($\approx 72\%$) e \textbf{Norvegia} ($\approx 68\%$) --- e l'\textbf{Ucraina} ($\approx 100\%$ su pochissimi campioni) registrano tassi molto elevati riconducibili a piani mirati su matrici critiche. La macro-bolla della \textbf{Francia} ($\approx 195\text{K}$ analisi, 51,6\%) riflette invece un'eterogeneità delle unità di misura (\texttt{UnitID = 1} non espresso in $\mu\text{g/kg}$), che distorce verso l'alto il 95\textdegree{} percentile delle concentrazioni.
+    \item \textbf{Dinamica temporale e concentrazione geografica}: sul periodo 2000--2015 l'attività nazionale cresce fino al picco del 2010 ($\approx 190$--$195\text{K}$ determinazioni, trainato soprattutto da rilevazioni generiche \textit{Other}, metalli pesanti e micotossine) per poi contrarsi nel triennio 2013--2015. Mappa e grafico a cascata confermano che Germania, Francia, Slovacchia, Regno Unito, Danimarca e area scandinava concentrano la grande maggioranza sia dei controlli sia delle rilevazioni superiori al limite di rilevabilità (LOD).
 \end{itemize}
-
-La pagina coordina quattro visualizzazioni:
-\begin{enumerate}
-    \item \textbf{Grafico a dispersione (\textit{Totale Analisi, Tasso di Positività \% e Concentrazione P95 Positivi ($\mu\text{g/kg}$) per Paese (IT)})}: correla il volume (asse X logaritmico) con il tasso di positività (asse Y lineare), codificando il 95\textdegree{} percentile delle concentrazioni nella dimensione della bolla. Le soglie tratteggiate sul benchmark di positività (39,6\%) e sulla media nazionale ($\approx 50,6\text{K}$ analisi) evidenziano posizionamenti opposti: la \textbf{Germania} guida per volume ($\approx 638\text{K}$ analisi) con positività al 38,1\% (sotto la media), mentre i Paesi nordici --- \textbf{Finlandia} ($\approx 85\%$), \textbf{Svezia} ($\approx 72\%$) e \textbf{Norvegia} ($\approx 68\%$) --- e l'\textbf{Ucraina} ($\approx 100\%$ su pochissimi campioni) mostrano tassi elevati legati a campionamenti mirati su matrici critiche. La macro-bolla della \textbf{Francia} ($\approx 195\text{K}$ analisi, 51,6\%) riflette infine un'anomalia metrologica dovuta a record con \texttt{UnitID = 1} non espressi in $\mu\text{g/kg}$.
-
-    \item \textbf{Grafico a nastro (\textit{Totale Analisi per Anno e Famiglia Contaminante})}: sul periodo 2000--2015 mostra l'alternanza al vertice tra \textbf{Metalli Pesanti ed Elementi Tracce} (2003--2006), \texttt{Non Specificato (Other)} (2007--2008 e nel picco del 2010 a 190--195K analisi) e \textbf{Micotossine} (2009 e 2011--2012), seguita da una flessione dei volumi nazionali tra il 2013 e il 2015.
-
-    \item \textbf{Mappa Azure (\textit{Totale Analisi per Paese (IT)})}: evidenzia la concentrazione geografica dell'attività ispettiva in Germania, Francia, Slovacchia, Regno Unito, Danimarca e area scandinava.
-
-    \item \textbf{Grafico a cascata (\textit{Analisi Positive (> LOD) per Paese (IT)})}: ordina i 32 Stati fino al totale di circa 0,70Mln (702.037 positività); Germania, Francia, Slovacchia, Danimarca, Regno Unito, Norvegia, Finlandia, Svezia, Irlanda e Italia concentrano la grande maggioranza delle rilevazioni positive.
-\end{enumerate}
 
 \section{Dashboard 2: Rischio Chimico per Filiera Alimentare e Fasce di Concentrazione}
 \label{sec:powerbi_dash2}
 
-La seconda dashboard (Figura~\ref{fig:powerbi_dash2}) sposta l'analisi sulle filiere alimentari applicando il filtro \texttt{Contaminante Specifico = Sì (Analita Identificato)}, che esclude le 702.718 righe classificate come \texttt{Other}. La pagina include gli slicer su \texttt{Famiglia Contaminante} e \texttt{Gruppo Alimentare (IT)} e tre componenti visivi.
+La seconda dashboard sposta il fuoco sulle filiere alimentari escludendo le 702.718 determinazioni generiche (\textit{Other}) prive di analita specifico, così da confrontare il profilo generale delle categorie alimentari con il caso specifico degli alimenti per la prima infanzia.
+
+\subsection{Profilo Generale delle Filiere Alimentari}
+\label{sec:powerbi_dash2_general}
+
+Sulle \textbf{635.913} analisi positive con analita identificato (Figura~\ref{fig:powerbi_dash2}), l'albero di scomposizione mostra la netta predominanza dei \textbf{Metalli Pesanti ed Elementi Tracce} (433.073 positività), davanti a \textbf{Micotossine} (137.589), \textbf{Diossine e Furani (POPs)} (63.600) e \textbf{Contaminanti di Processo e Alcaloidi} (1.651). Nel ramo dei metalli pesanti guidano \textit{Carne e derivati} (100.984), \textit{Pesce e prodotti ittici} (83.374), \textit{Cereali e derivati} (59.920) e \textit{Ortaggi e derivati} (45.132); scendendo all'interno della filiera carnea emerge il peso dominante del \textbf{Cadmio} (65.604) su \textit{Piombo} (18.555), \textit{Arsenico totale} (11.480) e \textit{Mercurio} (4.553), con bioaccumulo concentrato negli organi filtro rispetto ai tagli muscolari (\textit{Suino, rene} 12.366, \textit{Suino, fegato} 10.798, \textit{Bovino, fegato} 8.211 e \textit{Bovino, rene} 4.314 contro \textit{Carne bovina} 2.371 e \textit{Carne suina} 2.288).
 
 \dashboardfig{powerbi_dash2.png}{Dashboard 2 Power BI: Rischio Chimico per Filiera Alimentare e Fasce di Concentrazione.}{fig:powerbi_dash2}
 
-\begin{enumerate}
-    \item \textbf{Albero di scomposizione (\textit{Decomposition Tree})}: su 635.913 analisi positive identificate, esplora quattro livelli gerarchici:
-    \begin{itemize}
-        \item \textit{Famiglia Contaminante}: prevalgono \textbf{Metalli Pesanti ed Elementi Tracce} (433.073), davanti a \textbf{Micotossine} (137.589), \textbf{Diossine e Furani (POPs)} (63.600) e \textbf{Contaminanti di Processo e Alcaloidi} (1.651).
-        \item \textit{Gruppo Alimentare (IT)} (ramo \textit{Metalli Pesanti}): in testa \texttt{Carne e prodotti a base di carne} (100.984), \texttt{Pesce e altri prodotti ittici} (83.374), \texttt{Cereali e prodotti a base di cereali} (59.920) e \texttt{Ortaggi e prodotti vegetali} (45.132), seguiti da radici amidacee, acqua potabile, frutta a guscio, prodotti dolciari, latticini e frutta.
-        \item \textit{Contaminante (IT)} (ramo \textit{Carne}): domina il \textbf{Cadmio} (65.604), davanti a \textbf{Piombo} (18.555), \textbf{Arsenico (totale)} (11.480) e \textbf{Mercurio} (4.553), con quote residue di rame, zinco, stagno, alluminio e specie organiche/inorganiche.
-        \item \textit{Alimento (IT)} (ramo \textit{Cadmio}): il bioaccumulo si concentra in organi filtro e frattaglie --- \texttt{Suino, rene} (12.366), \texttt{Carne e prodotti n.c.a.} (11.671), \texttt{Suino, fegato} (10.798), \texttt{Bovino, fegato} (8.211), \texttt{Bovino, rene} (4.314) e \texttt{Pollo, frattaglie commestibili} (2.620) --- rispetto ai tagli muscolari (\texttt{Carne bovina} 2.371, \texttt{Carne suina} 2.288).
-    \end{itemize}
-
-    \item \textbf{Grafico a barre in pila al 100\% (\textit{Profilo di Concentrazione ($\mu\text{g/kg}$) sui Soli Positivi per Famiglia Chimica})}: confronta le cinque fasce positive (Tabella~\ref{tab:powerbi_conc_profile}). \textbf{Diossine e Furani (POPs)} ricadono quasi interamente nella fascia \textit{Ultra-Tracce} (99,99\%), coerentemente con la loro tossicità a dosi infinitesimali; le \textbf{Micotossine} decrescono gradualmente dalle ultra-tracce alla fascia critica; i \textbf{Metalli Pesanti} hanno la moda nella fascia \textit{Moderata} (44,86\%); i \textbf{Contaminanti di Processo e Alcaloidi} si concentrano invece nelle fasce \textit{Elevata} (38,89\%) e \textit{Critica} (16,78\%).
-
-    \item \textbf{Misuratore a tachimetro (\textit{Gauge})}: confronta il tasso di positività del gruppo selezionato rispetto al benchmark \texttt{Positività Benchmark Generale \% = 37,0\%}; con filtro su \texttt{Tutte}, segna il 36,96\%.
-\end{enumerate}
+Il tasso di positività sull'intero perimetro identificato segna il \textbf{36,96\%} (allineato al benchmark del 37,0\%), ma le concentrazioni variano nettamente per classe chimica (Tabella~\ref{tab:powerbi_conc_profile}): \textbf{Diossine e Furani} ricadono quasi interamente in \textit{Ultra-Tracce} (99,99\%, coerente con la loro tossicità a dosi infinitesimali), le \textbf{Micotossine} decrescono gradualmente dalle ultra-tracce alla fascia critica, i \textbf{Metalli Pesanti} hanno la moda nella fascia \textit{Moderata} (44,86\%), mentre i \textbf{Contaminanti di Processo e Alcaloidi} si spostano sulle fasce \textit{Elevata} (38,89\%) e \textit{Critica} (16,78\%).
 
 \begin{table}[htbp]
 \centering
-\caption{Distribuzione percentuale delle analisi positive per fascia di concentrazione ($\mu\text{g/kg}$) e famiglia chimica (Dashboard~2 Power BI).}
+\caption{Distribuzione percentuale delle analisi positive per fascia di concentrazione ($\mu\text{g/kg}$) e famiglia chimica (Dashboard~2 Power BI, vista generale).}
 \label{tab:powerbi_conc_profile}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -69,28 +49,58 @@ Contaminanti di Processo e Alc. & 2,84\% & 11,45\% & 30,04\% & 38,89\% & 16,78\%
 \end{tabularx}
 \end{table}
 
+\subsection{Variante con Focus sul Baby Food (\textit{Alimenti per Lattanti e Bambini Piccoli})}
+\label{sec:powerbi_dash2_babyfood}
+
+Filtrando la Dashboard~2 sul gruppo \textit{Alimenti per lattanti e bambini piccoli} (Figura~\ref{fig:powerbi_dash2_babyfood}), emergono tre specificità rilevanti per la tutela della fascia pediatrica:
+\begin{itemize}
+    \item \textbf{Positività sensibilmente inferiore}: il tasso di positività scende al \textbf{24,73\%} (10.302 rilevazioni positive su 41.664 determinazioni con analita specifico), inferiore di 12,27 punti percentuali rispetto al benchmark generale (\textbf{37,0\%}), coerentemente con soglie regolatorie più restrittive sulle materie prime destinate all'infanzia.
+    \item \textbf{Diversa composizione per famiglia}: sulle \textbf{10.302} positività, i \textbf{Metalli Pesanti} rappresentano il 72,77\% (7.497), seguiti da \textbf{Diossine e Furani (POPs)} (1.407, 13,66\%) e \textbf{Micotossine} (1.340, 13,01\%), mentre i \textbf{Contaminanti di Processo e Alcaloidi} si fermano a 58 casi (0,56\%); a differenza del campione generale, nel \textit{baby food} i POPs superano le micotossine.
+    \item \textbf{Spostamento verso concentrazioni inferiori, con eccezione dei contaminanti di processo}: come mostra la Tabella~\ref{tab:powerbi_conc_babyfood}, i POPs sono interamente in \textit{Ultra-Tracce} (100,00\%), i metalli pesanti spostano la moda dalla fascia \textit{Moderata} a \textit{Tracce Basse} (49,54\%, riducendo al 5,68\% le fasce \textit{Elevata} e \textit{Critica}), e nelle micotossine le due code superiori calano al 4,85\% complessivo. In controtendenza, i 58 casi di contaminanti di processo e alcaloidi restano concentrati nelle fasce \textit{Moderata} (51,72\%), \textit{Elevata} (15,52\%) e \textit{Critica} (24,14\%).
+\end{itemize}
+
+\dashboardfig{powerbi_dash2_babyfood.png}{Dashboard 2 Power BI (variante baby food): Rischio Chimico filtrato su \textit{Alimenti per lattanti e bambini piccoli}.}{fig:powerbi_dash2_babyfood}
+
+\begin{table}[htbp]
+\centering
+\caption{Distribuzione percentuale delle 10.302 analisi positive nel gruppo \textit{Alimenti per lattanti e bambini piccoli} per fascia di concentrazione ($\mu\text{g/kg}$) e famiglia chimica (variante \textit{baby food}, Dashboard~2 Power BI).}
+\label{tab:powerbi_conc_babyfood}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
+\toprule
+\textbf{Famiglia Chimica} & \textbf{2.\ Ultra-Tracce} & \textbf{3.\ Tracce Basse} & \textbf{4.\ Moderata} & \textbf{5.\ Elevata} & \textbf{6.\ Critica} \\
+ & \textbf{(0--1)} & \textbf{(1--10)} & \textbf{(10--100)} & \textbf{(100--1.000)} & \textbf{($>$1.000)} \\
+\midrule
+Diossine e Furani (POPs) & 100,00\% & 0,00\% & 0,00\% & 0,00\% & 0,00\% \\
+Micotossine & 44,55\% & 23,96\% & 26,64\% & 4,33\%\textsuperscript{*} & 0,52\%\textsuperscript{*} \\
+Metalli Pesanti ed Elem.\ Tracce & 9,96\% & 49,54\% & 34,81\% & 5,64\%\textsuperscript{*} & 0,04\%\textsuperscript{*} \\
+Contaminanti di Processo e Alc. & 0,00\% & 8,62\% & 51,72\% & 15,52\% & 24,14\% \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+{\footnotesize\textsuperscript{*}Segmenti terminali visibili nel grafico ma privi di etichetta testuale (valori esatti dal sottoinsieme sorgente).}
+\end{table}
+
 \section{Dashboard 3: Monitoraggio Contaminanti, Multi-Residuo e Limiti di Rilevabilità}
 \label{sec:powerbi_dash3}
 
-La terza dashboard (Figura~\ref{fig:powerbi_dash3}) ripristina l'intero dataset (2,42Mln di righe, incluso \texttt{Other}) in una griglia $2 \times 2$ dedicata all'integrità del dato, allo screening multi-residuo e ai determinanti della positività.
+La terza dashboard ripristina l'intero dataset (2,42Mln di righe, incluso \textit{Other}) per analizzare la serie storica 1984--2017, l'impatto dello screening multi-residuo e i principali determinanti della positività tramite le due viste diagnostiche integrate nella fascia inferiore (Figura~\ref{fig:powerbi_dash3_1} e Figura~\ref{fig:powerbi_dash3_2}).
 
-\dashboardfig{powerbi_dash3.png}{Dashboard 3 Power BI: Monitoraggio Contaminanti: Positività, Multi-Residuo e Limiti di Rilevabilità.}{fig:powerbi_dash3}
+\subsection{Serie Storica, Screening Multi-Residuo e Fattori di Influenza Chiave}
+\label{sec:powerbi_dash3_influencers}
 
-\begin{enumerate}
-    \item \textbf{Combo Chart (\textit{Totale Analisi e Tasso di Positività \% per Anno e Esito Analisi})}: traccia la serie 1984--2017 suddivisa in \texttt{Dato Mancante (Null)}, \texttt{Non Rilevato (< LOD)} e \texttt{Positivo Rilevato (> LOD)}. Prima del 2000 i volumi esigui rendono instabile il tasso di positività; nel decennio successivo le analisi crescono fino al picco del 2010 ($\approx 0,26\text{Mln}$), mentre la positività scende progressivamente fino a $\approx 22\%$ nel 2015, prima del calo di campionamenti nel 2016--2017.
+Nel grafico storico superiore della Figura~\ref{fig:powerbi_dash3_1}, i volumi esigui anteriori al 2000 producono un tasso di positività fortemente oscillante; nel decennio successivo le determinazioni crescono fino al picco del 2010 ($\approx 0,26\text{Mln}$), mentre la positività scende progressivamente fino a $\approx 22\%$ nel 2015, prima della contrazione dei campionamenti nel 2016--2017.
 
-    \item \textbf{Grafico a colonne raggruppate (\textit{Pannello Multi-Analita})}: confronta campioni fisici, analisi totali e positività sulle quattro fasce di pannello (Tabella~\ref{tab:powerbi_multiresidue}). A fronte di un rapporto 1:1 nei test su singolo analita, nella fascia \texttt{> 10 Analiti} appena 0,02Mln di campioni fisici generano 0,54Mln di determinazioni e 0,29Mln di positività, evidenziando l'effetto moltiplicatore dello screening multi-residuo.
+\dashboardfig{powerbi_dash3_1.png}{Dashboard 3 Power BI (variante 1): Monitoraggio Contaminanti, Pannelli Multi-Analita e Fattori di Influenza Chiave (\textit{Key Influencers}).}{fig:powerbi_dash3_1}
 
-    \item \textbf{Fattori di influenza chiave (\textit{Key Influencers})}: rispetto a una base media del 39,54\%, il modello identifica cinque fattori principali con moltiplicatore \textbf{2,53x}: \texttt{Paese (IT) è Svizzera}, \texttt{Zinco}, \texttt{Stagno}, \texttt{Metilmercurio} e \texttt{Rame}, seguiti da un sesto fattore a 2,34x. Ciò riflette sia la presenza naturale sopra LOD di oligoelementi metallici, sia la specificità dei programmi nazionali di controllo.
-
-    \item \textbf{Segmenti principali}: l'albero decisionale integrato isola sei segmenti ad alta positività (Tabella~\ref{tab:powerbi_segments}), dal \textbf{Segmento~1} (72,9\% su 178.968 record) fino al \textbf{Segmento~6} (45,9\% su 348.205 record).
-\end{enumerate}
+Il confronto sui pannelli analitici (Tabella~\ref{tab:powerbi_multiresidue}) mostra l'effetto moltiplicatore dei test multi-residuo: a fronte di un rapporto 1:1 nei controlli mono-analita, nella fascia \texttt{> 10 Analiti} appena 0,02Mln di campioni fisici generano 0,54Mln di determinazioni e 0,29Mln di esiti positivi.
 
 \begin{table}[htbp]
 \centering
 \caption{Confronto tra campioni fisici, totale analisi e positività per fascia di pannello multi-analita (Dashboard~3 Power BI).}
 \label{tab:powerbi_multiresidue}
-\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
 \toprule
 \textbf{Fascia Pannello Multi-Analita} & \textbf{Campioni Fisici} & \textbf{Totale Analisi} & \textbf{Analisi Positive (\textgreater{} LOD)} \\
 \midrule
@@ -102,22 +112,11 @@ La terza dashboard (Figura~\ref{fig:powerbi_dash3}) ripristina l'intero dataset 
 \end{tabularx}
 \end{table}
 
-\begin{table}[htbp]
-\centering
-\caption{Segmenti principali scoperti dall'albero decisionale integrato in Power BI per \texttt{Esito Analisi = Positivo Rilevato (\textgreater{} LOD)}.}
-\label{tab:powerbi_segments}
-\begin{tabularx}{\textwidth}{@{}Xrr@{}}
-\toprule
-\textbf{Segmento Principale} & \textbf{Tasso di Positività (\%)} & \textbf{Dimensione Popolazione (record)} \\
-\midrule
-Segmento 1 & 72,9\% & 178.968 \\
-Segmento 2 & 65,3\% & 127.737 \\
-Segmento 3 & 59,9\% & 130.641 \\
-Segmento 4 & 57,5\% & 150.852 \\
-Segmento 5 & 48,1\% & 248.480 \\
-Segmento 6 & 45,9\% & 348.205 \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Nella fascia inferiore della Figura~\ref{fig:powerbi_dash3_1}, rispetto alla media di riferimento del \textbf{39,54\%}, il modello \textit{Key Influencers} individua cinque fattori con moltiplicatore \textbf{2,53x} --- gli analiti \textit{Rame}, \textit{Metilmercurio} e \textit{Zinco}, e i Paesi \textit{Svizzera} e \textit{Lettonia} --- seguiti dalla \textit{Finlandia} a \textbf{2,22x}. La maggiore probabilità di esito positivo riflette quindi sia la presenza fisiologica sopra LOD di oligoelementi metallici (rame, zinco), sia strategie nazionali di campionamento altamente mirate.
 
-\keyinsight{Evidenza chiave -- Power BI}{Il volume dei controlli e il tasso di positività descrivono aspetti distinti della sorveglianza; i risultati vanno interpretati tenendo conto della selezione dei campioni e dell'eterogeneità delle unità di misura.}
+\subsection{Segmenti Principali ad Alta Positività}
+\label{sec:powerbi_dash3_segments}
+
+La seconda variante della dashboard (Figura~\ref{fig:powerbi_dash3_2}) attiva la scheda \textit{Segmenti principali}, in cui l'albero decisionale integrato isola sei sottopopolazioni ad alta incidenza di rilevazioni positive, comprese tra il \textbf{Segmento~1} (tasso di positività del \textbf{72,9\%} su \textbf{178.968} record) e il \textbf{Segmento~6} (\textbf{46,3\%} su \textbf{311.870} record), passando per tassi intermedi decrescenti (65,3\%, 59,9\%, 57,5\% e 48,1\% su bacini compresi tra 127.737 e 248.480 determinazioni). Tutti i cluster superano sensibilmente la media globale dell'archivio, confermando una forte concentrazione delle positività in specifici incroci di matrice, analita e Paese ispezionabili interattivamente nel report.
+
+\dashboardfig{powerbi_dash3_2.png}{Dashboard 3 Power BI (variante 2): Monitoraggio Contaminanti, Pannelli Multi-Analita e Segmenti Principali (\textit{Top Segments}).}{fig:powerbi_dash3_2}

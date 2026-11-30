@@ -1,4 +1,4 @@
-\chapter{Discussione: Sintesi Trasversale, Confronto Tecnologico e Limiti}
+\chapter{Discussione: Sintesi Trasversale e Implicazioni Operative}
 \label{chap:discussion}
 
 % ============================================================================
@@ -6,114 +6,27 @@
 \label{sec:disc_synthesis}
 % ============================================================================
 
-I tre moduli di DashMe analizzano fonti con giurisdizioni, unità di analisi e periodi diversi: RASFF per le notifiche europee, FDA per i richiami statunitensi ed EFSA / WHO GEMS per i controlli chimici \citep{rasff_portal,fda_recalls_portal,who_gems_efsa}. Poiché i record non sono collegati tra loro, il confronto individua analogie e differenze tra prospettive, ma non ricostruisce un unico ciclo causale del rischio.
+I tre moduli di DashMe osservano la sicurezza alimentare su archi temporali, giurisdizioni e unità di analisi differenti --- notifiche RASFF in Europa, richiami FDA negli Stati Uniti e determinazioni chimiche EFSA / WHO GEMS \citep{rasff_portal,fda_recalls_portal,who_gems_efsa}. Poiché i record non sono collegati tra loro, le evidenze vanno lette come prospettive complementari di natura descrittiva e non come relazioni causali dirette tra un archivio e l'altro.
 
-Una prima convergenza riguarda la distinzione tra frequenza e gravità. Nei dati FDA i settori con più prodotti richiamati non coincidono con quelli con maggiore quota di Classe~I; in RASFF, i volumi di notifica non descrivono da soli la quota di rischio grave; nei dati di laboratorio, il tasso di positività dipende anche dalle strategie di campionamento. Questi indicatori rispondono a domande diverse e non sono direttamente confrontabili come misure di prevalenza.
+Una prima convergenza netta riguarda la \textbf{separazione tra frequenza e gravità}. Nei richiami FDA, i settori e le cause numericamente dominanti (\textit{Dispositivi}, \textit{Medicinali}, \textit{Adulterazioni farmaci}) ricadono per oltre l'80\% in Classe~II, mentre comparti alimentari e patogeni (\textit{Prodotti per Animali}, \textit{Cibo e Bevande}, \textit{Salmonella}, \textit{Listeria}) concentrano le quote più alte di Classe~I. Un disallineamento analogo emerge in RASFF, dove la Polonia guida i volumi con gravità attorno al 60\% mentre partner extra-UE come India e Turchia mostrano incidenze di rischio grave superiori al 73\%--83\%, e in EFSA / WHO GEMS, dove gli elevati tassi di positività nordici o svizzeri riflettono piani di campionamento mirati più che una prevalenza media sulla popolazione.
 
-Le analisi RASFF e FDA segnalano entrambe la rilevanza dei pericoli microbiologici, ma in contesti distinti: \textit{Salmonella spp.} è il contaminante più frequente nel dataset RASFF, mentre nel campione FDA \textit{Listeria} emerge soprattutto tra i richiami associati ai prodotti refrigerati e surgelati. L'associazione osservata tra cause, temperatura e packaging è descrittiva e non dimostra, da sola, un nesso causale.
+Sul piano \textbf{microbiologico e gestionale}, le due sponde dell'Atlantico mostrano criticità complementari: \textit{Salmonella spp.} domina il sistema RASFF (2.893 allerte, trainate dal pollame), mentre in ambito FDA \textit{Listeria} emerge come principale driver dei richiami nella catena del freddo (oltre il 52\% dei casi refrigerati e surgelati) e dei decessi potenziali di Classe~I. Sul versante della governance distributiva, il tasso medio di blocco frontaliero del 10,6\% in RASFF fa sì che la maggioranza dei lotti non conformi da grandi esportatori come India e Turchia raggiunga gli scaffali interni; in parallelo, nel registro FDA il 17,75\% dei prodotti richiamati (18.555 articoli) risulta ancora \textit{In corso}, segnalando che l'efficacia del controllo dipende dalla gestione del ritiro post-commercializzazione tanto quanto dall'intercettazione iniziale.
 
-Le viste geografiche e operative mettono in luce criticità diverse: RASFF evidenzia flussi di notifica e respingimenti frontalieri, mentre FDA documenta richiami ancora aperti e reti distributive di diversa ampiezza. Questi risultati suggeriscono di affiancare al monitoraggio delle allerte indicatori di completamento dei richiami, senza assumere che le notifiche europee e statunitensi riguardino gli stessi prodotti o eventi.
-
-Infine, EFSA / WHO GEMS fornisce una prospettiva preventiva sui controlli di laboratorio. Le positività al cadmio nelle frattaglie e l'elevato numero di analisi generato dai pannelli multi-residuo mostrano come la selezione delle matrici e dei protocolli possa orientare il monitoraggio; non permettono però di dedurre un collegamento diretto con specifiche allerte RASFF o richiami FDA.
-
-% ============================================================================
-\section{Confronto Critico tra Qlik Sense, Tableau e Power BI}
-\label{sec:disc_platforms}
-% ============================================================================
-
-L'implementazione parallela del progetto su tre piattaforme permette di confrontare i compromessi architetturali tra Qlik Sense, Tableau e Power BI rispetto alla modellazione dimensionale e alla visualizzazione (Tabella~\ref{tab:platform_comparison}).
-
-\begin{table}[htbp]
-\centering
-\caption{Confronto tecnico-funzionale tra le tre piattaforme di Business Intelligence impiegate nel progetto DashMe.}
-\label{tab:platform_comparison}
-{\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Dimensione} & \textbf{Qlik Sense (RASFF)} & \textbf{Tableau (FDA)} & \textbf{Power BI (EFSA/WHO)} \\
-\midrule
-\textbf{Motore dati e architettura} &
-Motore associativo \textit{in-memory} (QIX) basato su indicizzazione relazionale e stato selezioni verde-bianco-grigio~\citep{qlik_docs}. &
-Motore colonnare \textit{Hyper} (estrazione \texttt{.hyper}) o connessione \textit{Live}, ottimizzato per query visive interattive~\citep{tableau_docs}. &
-Motore colonnare \textit{VertiPaq} su modello \textit{Star Schema} alimentato da ETL in \textit{Power Query M}~\citep{powerbi_docs}. \\
-\addlinespace[0.35em]
-\textbf{Linguaggio analitico e ETL} &
-Script di caricamento (\texttt{WildMatch}, pulizia inline) ed espressioni con \textit{Set Analysis} per metriche contestuali. &
-Campi calcolati condizionali, funzioni stringa (\texttt{CONTAINS}) e aggregazioni distinte (\texttt{CNTD}) a livello di vista. &
-Trasformazioni strutturate in M e misure riusabili in \textit{DAX} (\texttt{CALCULATE}, gestione nulli e fasce). \\
-\addlinespace[0.35em]
-\textbf{Espressività visiva e UX} &
-Forte esplorazione multidimensionale su quattro fogli coordinati; treemap, matrici a bolle, mappe e diagramma di Sankey. &
-Massima flessibilità compositiva e narrativa: mappe, barre impilate, \textit{packed bubbles} e matrici di densità multi-livello. &
-Layout rigido ma coerente su griglia; \textit{Azure Maps}, \textit{Ribbon}, \textit{Waterfall}, \textit{Gauge} e \textit{Decomposition Tree}. \\
-\addlinespace[0.35em]
-\textbf{AI integrata e analytics avanzata} &
-Assente nelle viste standard sviluppate; analisi guidata dalla scoperta associativa dei valori esclusi. &
-Funzionalità statistiche opzionali (trend, cluster) non richieste dal flusso causale basato su regole esplicite. &
-Componenti nativi di ML (\textit{Key Influencers} e \textit{Segmenti Principali} ad albero decisionale) integrati nel report. \\
-\addlinespace[0.35em]
-\textbf{Trade-off operativi} &
-Ottimo per individuare correlazioni impreviste e flussi di rete; più sensibile a sporcizia CSV in fase di ingestione. &
-Eccellente prototipazione visiva rapida; logica \textit{rule-based} nei campi calcolati soggetta a collisioni lessicali se non testata. &
-Elevata scalabilità su $>2,4\text{Mln}$ di righe e governance rigorosa delle misure; richiede disciplina di modellazione dimensionale. \\
-\bottomrule
-\end{tabularx}
-}
-\end{table}
-
-In sintesi, la scelta dello strumento riflette il trade-off tra tre esigenze operative:
-\begin{itemize}
-    \item \textbf{Esplorazione associativa (Qlik Sense)}: il motore QIX preserva i valori esclusi dalle selezioni, risultando efficace per tracciabilità e flussi di rete, ma richiede attenzione alla pulizia sintattica in ingestione.
-    \item \textbf{Espressività visiva vs manutenibilità (Tableau)}: offre la maggiore rapidità nella composizione di dashboard articolate, ma l'inserimento di logiche lessicali e cromatiche direttamente nel workbook espone il modello a collisioni se non incapsulate in una pipeline ETL dedicata.
-    \item \textbf{Scalabilità e governance semantica (Power BI)}: gestisce in modo rigoroso oltre due milioni di righe separando ETL in Power Query M, schema a stella in VertiPaq e misure DAX centralizzate, integrando inoltre componenti di diagnostica statistica (\textit{Decomposition Tree}, \textit{Key Influencers}).
-\end{itemize}
+Infine, il modulo \textbf{EFSA / WHO GEMS} sposta la prospettiva sul monitoraggio chimico preventivo. Il bioaccumulo di cadmio nelle frattaglie e l'effetto moltiplicatore dei pannelli multi-residuo dimostrano quanto il disegno del piano di prelievo orienti i tassi rilevati. In questo quadro, la filiera del \textit{baby food} conferma l'efficacia di soglie regolatorie più stringenti (positività ridotta al 24,73\% contro il 37,0\% generale e spostamento verso tracce basse), lasciando però emergere nei contaminanti di processo l'area di maggiore attenzione residuale lungo i trattamenti industriali.
 
 % ============================================================================
 \section{Implicazioni per il Project Management e il Risk Management}
 \label{sec:disc_implications}
 % ============================================================================
 
-Le evidenze suggeriscono quattro priorità operative per i responsabili di progetto, qualità e \textit{supply chain}:
+Le evidenze empiriche dei tre moduli suggeriscono quattro priorità operative:
 
 \begin{enumerate}
-    \item \textbf{Controlli frontalieri basati sul rischio}: concentrare le verifiche documentali e microbiologiche sui flussi e sulle combinazioni matrice-pericolo che le analisi RASFF identificano come più critiche, affiancando ai controlli uniformi criteri di priorità aggiornabili.
+    \item \textbf{Prioritizzazione dei controlli di frontiera}: affiancare ai criteri volumetrici indicatori di severità e penetrazione sul mercato, concentrando le verifiche RASFF sui flussi extra-UE a più alta gravità e bassa intercettazione doganale (es.\ provenienze da India e Turchia e combinazioni critiche come pollame--patogeni).
 
-    \item \textbf{Governance della chiusura dei richiami}: gestire ogni campagna come un progetto con responsabili, scadenze, conferme di ricezione dai distributori e riconciliazione delle scorte ritirate o distrutte; prevedere soglie di escalation per i richiami ancora aperti e per le reti multi-giurisdizionali.
+    \item \textbf{Governance di chiusura dei richiami}: trattare le campagne di ritiro come progetti con scadenze, conferme di ricezione lungo la filiera distributiva e monitoraggio degli esiti aperti (18.555 prodotti \textit{In corso} in FDA), dando priorità operativa alle reti regionali multi-Stato dove si concentra la quota più elevata di Classe~I (32,43\%).
 
-    \item \textbf{Presidio HACCP per temperatura e confezionamento}: usare i risultati come ipotesi per orientare verifiche mirate su catena del freddo, sanificazione, integrità delle confezioni ed etichettatura. Le associazioni osservate sono descrittive e vanno verificate nel contesto operativo prima di modificare i piani di controllo.
+    \item \textbf{Presidi HACCP mirati su freddo, imballaggio e processi termici}: tradurre i pattern osservati --- \textit{Listeria} nei prodotti refrigerati e surgelati, corpi estranei negli imballaggi metallici e code elevate di contaminanti di processo nel \textit{baby food} --- in controlli mirati su sanificazione, integrità meccanica e parametri di cottura o raffinazione.
 
-    \item \textbf{Piani di campionamento laboratoristico}: valutare l'impiego di pannelli multi-residuo e dare priorità alle matrici che le analisi indicano come rilevanti, verificando la comparabilità metrologica prima di confrontare concentrazioni o definire soglie.
+    \item \textbf{Progettazione campionaria e comparabilità metrologica}: nei programmi di sorveglianza chimica, distinguere i test mono-analita dai pannelli multi-residuo nel confronto tra laboratori o Paesi e verificare l'omogeneità delle unità di misura (evitando anomalie come quella rilevata con \texttt{UnitID = 1}) prima di fissare soglie o graduatorie di rischio.
 \end{enumerate}
-
-% ============================================================================
-\section{Limiti Metodologici e Qualità dei Dati}
-\label{sec:disc_limits}
-% ============================================================================
-
-L'interpretazione dei risultati deve tenere conto dei seguenti limiti tecnici e di qualità dei dati emersi nei tre moduli:
-
-\begin{itemize}
-    \item \textbf{Qlik Sense / RASFF}:
-    \begin{enumerate}
-        \item \textit{Parsing CSV e tipizzazione della chiave}: il file contiene 11.788 notifiche distinte, ma 4 righe presentano doppi apici con escape \texttt{\textbackslash"} in \texttt{subject} (causando slittamenti di colonna senza gestione dell'escape) e l'interpretazione numerica di \texttt{reference} prima di \texttt{Text()} fa collidere \texttt{2025.1021} e \texttt{2025.10210}, riducendo a 11.787 il conteggio distinto in Qlik.
-        \item \textit{Valori non classificati}: nella graduatoria dei Top 15 contaminanti permangono 139 occorrenze con segnaposto \texttt{-}.
-        \item \textit{Legenda stagionalità}: il grafico mensile mostra 8 famiglie in legenda ma traccia le sole 5 prevalenti per ciascun mese.
-        \item \textit{Concentrazione temporale}: oltre il 98,8\% delle notifiche ricade nel periodo 2020--2025; i rari record del 2012--2019 rendono instabile la \textit{\% Rischio Grave}.
-    \end{enumerate}
-
-    \item \textbf{Tableau / FDA}:
-    \begin{enumerate}
-        \item \textit{Ampiezza delle classi residuali}: le regole lessicali lasciano ampie quote non classificate (\texttt{Altro}: 58,05\% in \texttt{Categoria Ragione di Richiamo}; 72,26\% in \texttt{Tipo Packaging}; 92,60\% in \texttt{Modalità Conservazione}).
-        \item \textit{Collisione lessicale sugli allergeni}: la verifica simultanea di \texttt{"peanut"} e \texttt{"nut"} sposta 1.046 richiami mono-allergene da arachidi in \textit{Più Allergeni Contemporaneamente}, occultando la bolla dedicata.
-        \item \textit{Collisione cromatica in Dashboard~3}: la condivisione del codice \texttt{\#529ee0} tra \textit{adulterazioni farmaci} e \textit{Salmonella} può indurre letture errate sulla barra \textit{Vetro / Bottiglia}.
-        \item \textit{Frammentazione anagrafica}: \textit{Medline Industries LP - Northfield} (822 prodotti) e \textit{Medline Industries LP} (557) restano separate nella Top 15.
-    \end{enumerate}
-
-    \item \textbf{Power BI / EFSA-WHO}:
-    \begin{enumerate}
-        \item \textit{Eterogeneità metrologica (\texttt{UnitID = 1})}: la mancata conversione in $\mu\text{g/kg}$ di alcuni record distorce verso l'alto il 95\textdegree{} percentile della \textit{Francia} in Dashboard~1.
-        \item \textit{Basi statistiche differenti}: l'esclusione delle 702.718 righe \texttt{Other} in Dashboard~2 e dei 3.330 \texttt{ResultValue} nulli dal denominatore genera tassi di positività su perimetri diversi (39,63\% globale, 43,44\% nazionale, 36,96\% identificato).
-        \item \textit{Bias di campionamento mirato}: tassi elevati come quelli dei Paesi nordici (68\%--85\%), dell'\textit{Ucraina} ($\approx 100\%$) o della \textit{Svizzera} (2,53x nei \textit{Key Influencers}) riflettono piani mirati su matrici critiche e non stime di prevalenza casuale.
-        \item \textit{Disallineamento export/modello}: il campo \texttt{Gruppo Alimentare (breve)} introdotto nel \texttt{.pbix} al commit \texttt{c693e38} non è riflesso nelle etichette estese dell'esportazione precedente (\texttt{docs/\-PowerBI/\-dash1\_2.pdf}).
-    \end{enumerate}
-\end{itemize}

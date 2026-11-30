@@ -1,34 +1,28 @@
 \chapter{Analisi Qlik Cloud: Sistema Europeo di Allerta Rapida RASFF}
 \label{chap:qlik}
 
-Questo capitolo espone i risultati ottenuti in \textit{Qlik Cloud} sul dataset RASFF (\texttt{data/raw/\-RASFF\_\-window.csv}): 11.788 notifiche distinte nel periodo 2012--2025 (visualizzate come 11.787 nelle viste Qlik a causa della collisione numerica tra \texttt{2025.1021} e \texttt{2025.10210}). L'applicazione si articola in quattro dashboard dedicate a sintesi esecutiva, geopolitica dei respingimenti, matrice alimenti-contaminanti e tracciabilità della filiera.
+Questo capitolo espone i risultati ottenuti in \textit{Qlik Cloud} sulle 11.788 notifiche RASFF del periodo 2012--2025. L'applicazione si articola in quattro dashboard dedicate a sintesi esecutiva, geopolitica dei respingimenti, matrice alimenti-contaminanti e tracciabilità della filiera.
 
 % ============================================================================
 \section{Dashboard 1: Sintesi Esecutiva e Valutazione dei Rischi}
 \label{sec:qlik_dash1}
 % ============================================================================
 
-Il primo foglio (\textit{``Sintesi Esecutiva e Valutazione dei Rischi''}, Figura~\ref{fig:qlik_dash1}) affianca quattro filtri (\texttt{Anno}, \texttt{PaeseOrigine}, \texttt{Mese}, \texttt{PaeseNotificante}) a quattro KPI di sintesi:
-\begin{itemize}
-    \item \textbf{Totale Notifiche}: 11,79k (11.788 notifiche distinte nel sorgente; 11.787 nel modello Qlik per collisione su \texttt{reference});
-    \item \textbf{Totale Paesi Notificanti}: 30 entità (27 Stati membri UE, Paesi EFTA e Commissione Europea);
-    \item \textbf{\% Allarmi Immediati}: 43,73\%, quota delle segnalazioni che richiedono un intervento urgente;
-    \item \textbf{Totale Paesi di Origine}: 141 Paesi monitorati alle frontiere e sul mercato interno europeo.
-\end{itemize}
+Il primo foglio (\textit{``Sintesi Esecutiva e Valutazione dei Rischi''}, Figura~\ref{fig:qlik_dash1}) inquadra il perimetro complessivo delle 11.788 notifiche (\texttt{11,79k}), provenienti da \textbf{141 Paesi di origine} e segnalate da \textbf{30 entità notificanti}, con il \textbf{43,73\%} di allarmi immediati.
 
 \dashboardfig{qlik_sintesi_esecutiva.png}{Dashboard 1 Qlik Cloud: Sintesi Esecutiva e Valutazione dei Rischi.}{fig:qlik_dash1}
 
 \subsection{Profilo di Gravità del Rischio e Incidenza dei Macro-Settori}
-Il grafico a torta su \texttt{LivelloRischio} mostra che oltre tre notifiche su quattro ricadono nelle fasce di maggiore criticità (77,4\% sommando \textit{Grave} al 66,8\% e \textit{Potenzialmente grave} al 10,6\%); seguono \textit{Non grave} (13,8\%), \textit{Rischio potenziale} (8,0\%) e \textit{Nessun rischio} (0,8\%).
+Oltre tre notifiche su quattro ricadono nelle fasce di maggiore criticità (\textbf{77,4\%}, sommando \textit{Grave} al 66,8\% e \textit{Potenzialmente grave} al 10,6\%); seguono \textit{Non grave} (13,8\%), \textit{Rischio potenziale} (8,0\%) e \textit{Nessun rischio} (0,8\%).
 
-La treemap \textit{``Incidenza dei macro-settori per classe di notifica.''} incrocia \texttt{TipoProdotto} e \texttt{TipoNotifica}. Il comparto \textbf{Alimenti} rappresenta circa l'89\% dei casi, ripartiti tra \textit{Notifica di allerta} (4,73k), \textit{Informazione per attenzione} (3,26k), \textit{Informazione per follow-up} (1,25k) e \textit{Respingimento al confine} (1,14k). Nei \textbf{Mangimi} prevale invece l'\textit{Informazione per follow-up} (484 casi contro 176 allerte), mentre nei \textbf{Materiali a contatto con gli alimenti} (MOCA) domina la \textit{Notifica di allerta} (191).
+Incrociando macro-settore e classe di notifica, il comparto \textbf{Alimenti} assorbe la quasi totalità del volume ($\approx 88\%$), trainato da \textit{Notifica di allerta} (4,73k) e \textit{Informazione per attenzione} (3,26k), davanti a \textit{Informazione per follow-up} (1,25k) e \textit{Respingimento al confine} (1,14k). Nei \textbf{Mangimi} prevale invece l'attività istruttoria (\textit{Informazione per follow-up}: 484 casi contro 176 allerte), mentre nei \textbf{Materiali a contatto con gli alimenti} (MOCA) domina la \textit{Notifica di allerta} (191).
 
 \subsection{Dinamica Storica delle Notifiche e Cambio Strutturale della Gravità}
-Il grafico combinato \textit{``Trend Storico Notifiche e \% Rischio Grave''} traccia la serie mensile 2012--2025, evidenziando tre fasi:
+La serie mensile 2012--2025 evidenzia tre fasi distinte:
 \begin{enumerate}
-    \item \textbf{2012--2019 (volumi marginali)}: le pochissime osservazioni mensili producono oscillazioni statisticamente instabili della \textit{\% Rischio Grave} tra 0\% e 100\% (es.\ 2014 e 2019).
-    \item \textbf{2020--2025 (espansione e consolidamento)}: dal 2020 le segnalazioni salgono a 70--250 al mese e restano stabili tra 150 e 245 notifiche mensili nel triennio 2023--2025.
-    \item \textbf{Riduzione della quota di rischio grave}: nel 2020--2022 la classe \textit{Grave} oscilla tra il 75\% e l'85\%, per poi scendere nella fascia 50\%--65\% tra il 2023 e il 2025, segnale compatibile con una sorveglianza più ampia su non conformità intermedie o preventive.
+    \item \textbf{2012--2019 (volumi marginali)}: le poche osservazioni mensili producono oscillazioni statisticamente instabili della \textit{\% Rischio Grave} tra 0\% e 100\%.
+    \item \textbf{2020--2025 (espansione e consolidamento)}: dal 2020 le segnalazioni salgono a 70--250 al mese e si stabilizzano tra 150 e 245 notifiche mensili nel triennio 2023--2025.
+    \item \textbf{Riduzione della quota di rischio grave}: tra il 2020 e il 2022 la classe \textit{Grave} oscilla tra il 75\% e l'85\%, per poi scendere stabilmente al 50\%--65\% nel 2023--2025, riflettendo un ampliamento dei controlli anche su non conformità intermedie o preventive.
 \end{enumerate}
 
 % ============================================================================
@@ -36,30 +30,26 @@ Il grafico combinato \textit{``Trend Storico Notifiche e \% Rischio Grave''} tra
 \label{sec:qlik_dash2}
 % ============================================================================
 
-Il secondo foglio (\textit{``Geopolitica dei Controlli e Respingimenti Frontalieri''}, Figura~\ref{fig:qlik_dash2}) analizza la provenienza geografica delle segnalazioni e l'efficacia della barriera doganale UE, con filtri su \texttt{Anno Notifica}, \texttt{Tipologia Prodotto}, \texttt{Livello di Rischio} e \texttt{Categoria Merceologica}.
+Il secondo foglio (\textit{``Geopolitica dei Controlli e Respingimenti Frontalieri''}, Figura~\ref{fig:qlik_dash2}) analizza l'origine geografica delle segnalazioni, l'efficacia della barriera doganale europea e il posizionamento di rischio per Paese.
 
 \dashboardfig{qlik_geopolitica_controlli.png}{Dashboard 2 Qlik Cloud: Geopolitica dei Controlli e Respingimenti Frontalieri.}{fig:qlik_dash2}
 
 \subsection{Mappa Globale delle Origini e Barriera Doganale}
-La mappa coropletica per \texttt{Paese d'Origine} (scala 1--1.478) vede al primo posto la \textbf{Polonia} (1.478 notifiche), seguita da \textbf{India}, \textbf{Turchia}, \textbf{Francia}, \textbf{Cina}, \textbf{Spagna}, \textbf{Germania}, \textbf{Italia}, \textbf{Brasile} e \textbf{Stati Uniti}, a indicare il peso congiunto di esportatori extra-UE e poli produttivi intra-comunitari.
+La distribuzione geografica vede al primo posto la \textbf{Polonia} (1.478 notifiche), seguita da \textbf{India}, \textbf{Turchia}, \textbf{Francia}, \textbf{Cina}, \textbf{Spagna}, \textbf{Germania}, \textbf{Italia}, \textbf{Brasile} e \textbf{Stati Uniti}, evidenziando il peso congiunto di esportatori extra-UE e grandi poli produttivi intra-comunitari.
 
-Il grafico a barre \textit{``Barriera Doganale e Rischio Mercato per Paese d'Origine''} registra un tasso medio di blocco del \textbf{10,6\%} (1.255 carichi respinti) e confronta le partite \textit{Bloccate in Dogana} con quelle già \textit{Distribuite a Scaffale}:
+Il grafico \textit{``Barriera Doganale e Rischio Mercato per Paese d'Origine''} registra un tasso medio di blocco frontaliero del \textbf{10,6\%} (1.255 carichi respinti). Tra i principali Paesi visibili nella vista:
 \begin{itemize}
-    \item \textbf{Turchia}: 188 partite bloccate contro 586 a scaffale;
-    \item \textbf{Brasile}: 161 bloccate contro 100 a scaffale, unico tra i grandi esportatori con maggioranza di intercettazioni alla frontiera;
-    \item \textbf{India}: 123 bloccate contro 717 già distribuite;
-    \item \textbf{Egitto}: 106 bloccate contro 187 a scaffale;
-    \item \textbf{Cina}: circa 97 carichi respinti al confine.
+    \item \textbf{Turchia} (188 partite bloccate contro 586 distribuite), \textbf{India} (123 contro 717) ed \textbf{Egitto} (106 contro 187) vedono la maggioranza dei lotti non conformi raggiungere il mercato interno, richiedendo richiami post-commercializzazione;
+    \item \textbf{Brasile} (161 bloccate contro 100 distribuite) è l'unico tra i maggiori esportatori extra-UE con prevalenza di intercettazioni dirette al confine.
 \end{itemize}
-Per esportatori ad alto volume come India e Turchia, la maggior parte delle partite non conformi raggiunge dunque la rete distributiva interna, rendendo necessari ritiri post-commercializzazione.
 
 \subsection{Matrice del Rischio Paese: Volume, Gravità ed Estensione Distributiva}
-La matrice a bolle nella parte inferiore correla \textit{Totale Notifiche} e \textit{\% Rischio Grave}, dimensionando i punti sul numero di Paesi UE coinvolti (\texttt{Count(DISTINCT PaeseDestinazione)}). Emergono quattro profili:
+La matrice a bolle nella parte inferiore correla volume e quota di rischio grave, dimensionando i punti in base al numero di Stati UE coinvolti:
 \begin{enumerate}
-    \item \textbf{Alto volume e gravità medio-alta}: \textbf{Polonia} ($\approx 1.478$ notifiche; $\approx 60\%$ grave) e il cluster formato da \textbf{Francia} ($\approx 745$; $\approx 78\%$), \textbf{Cina} ($\approx 710$; $\approx 60\%$), \textbf{Spagna} ($\approx 640$; $\approx 76\%$) e \textbf{Germania} ($\approx 625$; $\approx 63\%$).
-    \item \textbf{Alto volume e altissima severità}: \textbf{India} ($\approx 840$; $\approx 83\%$) e \textbf{Turchia} ($\approx 774$; $\approx 73\%$).
-    \item \textbf{Volumi medio-bassi a criticità estrema}: \textbf{Brasile} ($\approx 261$; $\approx 77\%$) e \textbf{Nigeria} ($\approx 65$; $\approx 86\%$).
-    \item \textbf{Outlier a bassa gravità}: \textbf{Ucraina} ($\approx 195$ notifiche; $\approx 23\%$ grave), legata soprattutto a non conformità minori o procedurali.
+    \item \textbf{Massimo volume a gravità moderata}: la \textbf{Polonia} (1.478 notifiche; $\approx 60\%$ grave) guida per volumi assoluti con severità inferiore ai principali partner extra-UE.
+    \item \textbf{Alto volume e altissima severità}: \textbf{India} ($\approx 840$ notifiche; $\approx 83\%$ grave) e \textbf{Turchia} ($\approx 774$; $\approx 73\%$) combinano pressione elevata ed esiti critici.
+    \item \textbf{Fascia intermedia}: \textbf{Francia}, \textbf{Cina}, \textbf{Spagna} e \textbf{Germania} si addensano tra 625 e 745 notifiche, con gravità più alta per Francia e Spagna ($\approx 76\%$--$78\%$) rispetto a Cina e Germania ($\approx 60\%$--$63\%$).
+    \item \textbf{Casi specifici}: \textbf{Brasile} ($\approx 261$; $\approx 77\%$) e \textbf{Nigeria} (<100; >85\%) mostrano criticità molto elevate su volumi contenuti, mentre l'\textbf{Ucraina} ($\approx 195$; $\approx 23\%$) rappresenta un outlier a bassa gravità, legato soprattutto a non conformità minori o procedurali.
 \end{enumerate}
 
 % ============================================================================
@@ -67,22 +57,22 @@ La matrice a bolle nella parte inferiore correla \textit{Totale Notifiche} e \te
 \label{sec:qlik_dash3}
 % ============================================================================
 
-La terza dashboard (\textit{``Matrici Alimentari, Pericoli Chimici e Biologici''}, Figura~\ref{fig:qlik_dash3}) incrocia i singoli agenti contaminanti con la stagionalità mensile e le categorie di prodotto, con filtri per \texttt{Anno Notifica}, \texttt{Tipologia Notifica}, \texttt{Livello di Rischio} e \texttt{Paese d'Origine}.
+La terza dashboard (\textit{``Matrici Alimentari, Pericoli Chimici e Biologici''}, Figura~\ref{fig:qlik_dash3}) incrocia i singoli agenti contaminanti con la stagionalità mensile e le macro-categorie di prodotto.
 
 \dashboardfig{qlik_matrici_alimentari.png}{Dashboard 3 Qlik Cloud: Matrici Alimentari, Pericoli Chimici e Biologici.}{fig:qlik_dash3}
 
 \subsection{Graduatoria dei Top 15 Contaminanti Specifici}
-La treemap dei contaminanti si basa sull'unificazione dei sierotipi di \textit{Salmonella} tramite \texttt{WildMatch} nello script di caricamento. La Tabella~\ref{tab:qlik_top15_contaminants} riporta i primi 15 contaminanti per numero di notifiche.
+La Tabella~\ref{tab:qlik_top15_contaminants} riporta i primi 15 contaminanti rilevati nella treemap della Dashboard~3. Pochi agenti concentrano gran parte delle segnalazioni: \textit{Salmonella spp.} (2.893 casi) supera di oltre tre volte la seconda voce (\textit{Aflatossina B1}, 828), seguita da \textit{Listeria monocytogenes}, dai pesticidi \textit{Ossido di etilene} (legato alle campagne di ritiro 2020--2022) e \textit{Chlorpyrifos}, e dalle micotossine. I tre principali metalli pesanti (\textit{Cadmio}, \textit{Mercurio}, \textit{Piombo}) sommano 670 notifiche, mentre le \textit{Ammine arom.\ primarie} (130) rappresentano il principale indicatore di migrazione da MOCA.
 
 \begin{table}[htbp]
 \centering
-\caption{Primi 15 contaminanti specifici per volume di allerte rilevati nella treemap della Dashboard~3 (Qlik Cloud).}
+\caption{Primi 15 contaminanti specifici per volume di allerte nella treemap della Dashboard~3 (Qlik Cloud).}
 \label{tab:qlik_top15_contaminants}
 \begin{tabularx}{\textwidth}{@{}rXlr@{}}
 \toprule
 \textbf{Pos.} & \textbf{Contaminante Specifico} & \textbf{Famiglia di Pericolo} & \textbf{Notifiche} \\
 \midrule
-1 & \textit{Salmonella spp.} (unificata via \texttt{WildMatch}) & Microrganismi patogeni & 2.893 \\
+1 & \textit{Salmonella spp.} & Microrganismi patogeni & 2.893 \\
 2 & Aflatossina B1 & Micotossine & 828 \\
 3 & \textit{Listeria monocytogenes} & Microrganismi patogeni & 624 \\
 4 & Ossido di etilene & Residui di pesticidi & 604 \\
@@ -95,44 +85,40 @@ La treemap dei contaminanti si basa sull'unificazione dei sierotipi di \textit{S
 11 & Alcaloidi pirrolizidinici & Tossine naturali & 172 \\
 12 & \textit{Escherichia coli} (STEC) & Microrganismi patogeni & 162 \\
 13 & Acetamiprid & Residui di pesticidi & 161 \\
-14 & \texttt{-} (dato non classificato / assente) & Non classificato & 139 \\
-15 & Ammine arom. primarie & Migrazione sostanze & 130 \\
+14 & \texttt{-} (non classificato nel sorgente) & Non classificato & 140 \\
+15 & Ammine arom.\ primarie & Migrazione sostanze & 130 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Pochi agenti concentrano gran parte del volume: \textit{Salmonella spp.} (2.893 casi) supera di oltre tre volte la seconda voce (\textit{Aflatossina B1}, 828), seguita da \textit{Listeria monocytogenes}, \textit{Ossido di etilene} (legato alle campagne di ritiro 2020--2022), \textit{Chlorpyrifos} e \textit{Aflatossine totali}. I tre metalli pesanti principali (\textit{Cadmio}, \textit{Mercurio}, \textit{Piombo}) sommano 670 notifiche, mentre le \textit{Ammine arom. primarie} (130) rappresentano il principale indicatore di migrazione da MOCA.
-
 \subsection{Stagionalità Mensile e Mappa di Calore per Categoria Alimentare}
-Il grafico multi-linea \textit{``Stagionalità Mensile dei Pericoli Alimentari''} mostra in legenda otto famiglie, tracciando in ciascun mese le cinque prevalenti:
+Il profilo mensile delle cinque famiglie prevalenti mostra andamenti stagionali netti:
 \begin{itemize}
-    \item \textbf{Microrganismi patogeni}: al primo posto tutto l'anno, da $\approx 230$ notifiche a gennaio a un plateau estivo di 350--380 (maggio--luglio) fino al picco di $\approx 410$ a ottobre.
-    \item \textbf{Residui di pesticidi}: crescono in autunno-inizio inverno fino a $\approx 325$ notifiche a novembre e $\approx 310$ a dicembre, in linea con raccolti e importazioni di ortofrutta e spezie.
+    \item \textbf{Microrganismi patogeni}: al primo posto tutto l'anno, passano da $\approx 230$ notifiche a gennaio a un plateau tra maggio e luglio (350--380) fino al picco di $\approx 410$ a ottobre.
+    \item \textbf{Residui di pesticidi}: crescono a fine anno fino a $\approx 325$ notifiche a novembre e $\approx 310$ a dicembre, in concomitanza con raccolti e importazioni di ortofrutta e spezie.
     \item \textbf{Micotossine}: aumentano nei mesi freddi fino a $\approx 140$ notifiche a dicembre per effetto di stoccaggio e trasporto umido di frutta secca, semi e cereali.
-    \item \textbf{Metalli pesanti}: andamento regolare tra 30 e 70 segnalazioni mensili.
+    \item \textbf{Metalli pesanti}: andamento pressoché costante tra 30 e 70 segnalazioni mensili.
 \end{itemize}
 
-La mappa di calore inferiore incrocia sei macro-categorie di prodotto con otto famiglie di pericolo (11.787 unità visualizzate in Qlik a fronte di 11.788 notifiche nel CSV). L'\textit{hotspot} principale è \textbf{Pollame e derivati $\times$ Microrganismi patogeni} (1.620 notifiche, trainato da \textit{Salmonella spp.}), seguito a distanza da \textbf{Frutta e verdura $\times$ Residui di pesticidi} e \textbf{Frutta secca e semi $\times$ Micotossine}.
+La mappa di calore (11.788 notifiche complessive) evidenzia una forte specializzazione del rischio: l'\textit{hotspot} principale è \textbf{Pollame e derivati $\times$ Microrganismi patogeni} (1.620 notifiche, trainato da \textit{Salmonella spp.}), seguito da \textbf{Frutta e verdura $\times$ Residui di pesticidi} e \textbf{Frutta secca e semi $\times$ Micotossine}.
 
 % ============================================================================
-\section{Dashboard 4: Tracciabilità, Rete di Distribuzione e Supply Chain}
+\section{Dashboard 4: Tracciabilità, Rete di Distribuzione e Strategia di Azione}
 \label{sec:qlik_dash4}
 % ============================================================================
 
-L'ultimo foglio (\textit{``Tracciabilità, Rete di Distribuzione \& Supply Chain''}, Figura~\ref{fig:qlik_dash4}) esamina l'attività istruttoria degli Stati notificanti e i collegamenti transfrontalieri tra origine e segnalazione, con filtri su \texttt{Anno}, \texttt{LivelloRischio}, \texttt{PaeseOrigine} e \texttt{PaeseDestinazione}.
+L'ultimo foglio (\textit{``Tracciabilità, Rete di Distribuzione \& Strategia di Azione''}, Figura~\ref{fig:qlik_dash4}) esamina l'attività istruttoria degli Stati notificanti, le misure operative sui rischi gravi e i collegamenti transfrontalieri tra origine e Paese segnalante.
 
-\dashboardfig{qlik_tracciabilita_supply_chain.png}{Dashboard 4 Qlik Cloud: Tracciabilità, Rete di Distribuzione e Supply Chain.}{fig:qlik_dash4}
+\dashboardfig{qlik_tracciabilita_supply_chain.png}{Dashboard 4 Qlik Cloud: Tracciabilità, Rete di Distribuzione e Strategia di Azione.}{fig:qlik_dash4}
 
 \subsection{Attività di Follow-Up e Gestione Operativa del Rischio Grave}
-La classifica per \textit{Richieste di Follow-Up} è guidata da \textbf{Germania} ($\approx 404$) e \textbf{Belgio} ($\approx 267$), seguiti da \textbf{Polonia} ($\approx 158$), \textbf{Italia} ($\approx 125$), \textbf{Paesi Bassi} ($\approx 117$), \textbf{Austria} ($\approx 81$), \textbf{Finlandia} ($\approx 76$), \textbf{Francia} ($\approx 70$), \textbf{Lituania} ($\approx 67$) e dal gruppo aggregato \textit{Altri} ($\approx 480$).
+La classifica dei dieci principali Stati per \textit{Richieste di Follow-Up} è guidata da \textbf{Germania} ($\approx 404$) e \textbf{Belgio} ($\approx 267$), seguiti da \textbf{Polonia} ($\approx 158$), \textbf{Italia} ($\approx 125$), \textbf{Paesi Bassi} ($\approx 117$) e, sotto la soglia delle cento pratiche, da \textbf{Austria}, \textbf{Finlandia}, \textbf{Francia}, \textbf{Lituania} e \textbf{Cechia}.
 
-La torta \textit{``Gestione Operativa delle Notifiche a Rischio Grave''} isola i soli casi ad alta pericolosità: l'88,6\% richiede interventi diretti sul mercato (\textit{Notifica di allerta} 60,3\%, \textit{Informazione per attenzione} 28,3\%), mentre il 10,9\% è intercettato con un \textit{Respingimento al confine} e lo 0,5\% ricade nell'\textit{Informazione per follow-up}.
+Isolando le sole notifiche a rischio grave, l'88,6\% richiede interventi diretti sul mercato (\textit{Notifica di allerta} 60,3\%, \textit{Informazione per attenzione} 28,3\%), mentre il 10,9\% viene intercettato con un \textit{Respingimento al confine} e lo 0,5\% ricade nell'\textit{Informazione per follow-up}.
 
 \subsection{Topologia dei Flussi: Origine verso Paese Notificante}
-Il diagramma di Sankey inferiore collega i cinque principali Paesi di origine --- \textbf{Polonia} (749), \textbf{Francia} (549), \textbf{India} (430), \textbf{Turchia} (404) e \textbf{Cina} (222) --- ai sei maggiori Paesi notificanti: \textbf{Germania} (630), \textbf{Polonia} (605), \textbf{Paesi Bassi} (426), \textbf{Francia} (407), \textbf{Lituania} ($\approx 144$) e \textbf{Belgio} ($\approx 142$). Emerge una doppia dinamica:
+Il diagramma di Sankey inferiore collega i cinque maggiori Paesi di origine --- \textbf{Polonia} (749), \textbf{Francia} (549), \textbf{India} (430), \textbf{Turchia} (404) e \textbf{Cina} --- ai sei principali Stati notificanti (\textbf{Germania} 630, \textbf{Polonia} 605, \textbf{Paesi Bassi} 426, \textbf{Francia} 407, oltre a \textbf{Lituania} e \textbf{Belgio}), mettendo in luce una doppia dinamica:
 \begin{itemize}
-    \item \textbf{Gateway extra-UE}: i flussi da India, Turchia e Cina convergono soprattutto sugli snodi logistici di Germania e Paesi Bassi (1.056 notifiche complessive nel sottoinsieme).
-    \item \textbf{Auto-notifica e prossimità intra-UE}: per Polonia e Francia prevalgono le segnalazioni delle autorità nazionali interne e dei partner confinanti (rispettivamente Lituania e Belgio).
+    \item \textbf{Gateway extra-UE}: le partite non conformi provenienti da India, Turchia e Cina convergono soprattutto sugli snodi logistici di Germania e Paesi Bassi.
+    \item \textbf{Auto-notifica e prossimità intra-UE}: per Polonia e Francia prevalgono le segnalazioni delle rispettive autorità nazionali e dei partner confinanti (rispettivamente Lituania e Belgio).
 \end{itemize}
-
-\keyinsight{Evidenza chiave -- Qlik Cloud}{Le notifiche RASFF mostrano la compresenza di flussi extra-UE concentrati sui principali gateway e di controlli intra-UE di prossimità; il rischio biologico emerge soprattutto nell'associazione tra pollame e \textit{Salmonella spp.}}

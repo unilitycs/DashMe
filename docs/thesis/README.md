@@ -9,10 +9,10 @@ docs/
 ├── Tableau/                                # Esportazioni originali Tableau
 ├── PowerBI/                                # Esportazioni originali Power BI (PDF)
 └── thesis/
-    ├── main.tex                            # Documento principale (copertina, abstract, indice, 7 capitoli, bibliografia)
+    ├── main.tex                            # Documento principale (copertina, abstract, indice, 6 capitoli, bibliografia)
     ├── preamble.tex                        # Pacchetti, tipografia, header/footer e macro custom
     ├── references.bib                      # Bibliografia in formato BibTeX (natbib + unsrtnat)
-    ├── images/                             # Tutte le 10 tavole delle dashboard integrate nell'elaborato
+    ├── images/                             # Tutte le 10 tavole delle dashboard integrate nell'elaborato (più 2 varianti)
     │   ├── qlik_sintesi_esecutiva.png      # Qlik Sense - Dashboard 1
     │   ├── qlik_geopolitica_controlli.png  # Qlik Sense - Dashboard 2
     │   ├── qlik_matrici_alimentari.png     # Qlik Sense - Dashboard 3
@@ -22,17 +22,18 @@ docs/
     │   ├── tableau_dash3.png               # Tableau - Dashboard 3
     │   ├── powerbi_dash1.png               # Power BI - Dashboard 1
     │   ├── powerbi_dash2.png               # Power BI - Dashboard 2
-    │   └── powerbi_dash3.png               # Power BI - Dashboard 3
+    │   ├── powerbi_dash2_babyfood.png      # Power BI - Dashboard 2 (variante baby food)
+    │   ├── powerbi_dash3_1.png             # Power BI - Dashboard 3 (variante Key Influencers)
+    │   └── powerbi_dash3_2.png             # Power BI - Dashboard 3 (variante Segmenti Principali)
     ├── figures/                            # Eventuali figure aggiuntive locali al documento
     │   └── .gitkeep
-    ├── sections/                           # I 7 capitoli dell'elaborato
-    │   ├── 01_introduction.tex             # Capitolo 1: Introduzione e Research Questions
-    │   ├── 02_methodology.tex              # Capitolo 2: Metodologia e Architettura Multi-Piattaforma
-    │   ├── 03_qlik_analysis.tex            # Capitolo 3: Analisi Qlik Sense (RASFF)
+    ├── sections/                           # I 6 capitoli dell'elaborato
+    │   ├── 01_introduction.tex             # Capitolo 1: Introduzione
+    │   ├── 02_methodology.tex              # Capitolo 2: Metodologia e Architetture Dati
+    │   ├── 03_qlik_analysis.tex            # Capitolo 3: Analisi Qlik Cloud (RASFF)
     │   ├── 04_tableau_analysis.tex         # Capitolo 4: Analisi Tableau (FDA)
     │   ├── 05_powerbi_analysis.tex         # Capitolo 5: Analisi Power BI (EFSA / WHO GEMS)
-    │   ├── 06_discussion.tex               # Capitolo 6: Discussione Trasversale e Comparazione BI
-    │   └── 07_conclusions.tex              # Capitolo 7: Conclusioni e Sviluppi Futuri
+    │   └── 06_conclusions.tex              # Capitolo 6: Discussione Trasversale, Implicazioni e Conclusioni
     └── README.md                           # Questa guida
 ```
 

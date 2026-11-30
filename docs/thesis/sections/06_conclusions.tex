@@ -1,0 +1,62 @@
+\chapter{Discussione Trasversale, Implicazioni Operative e Conclusioni}
+\label{chap:conclusions}
+
+I tre moduli del progetto esaminano la sicurezza alimentare e dei prodotti regolamentati attraverso fonti indipendenti con granularità e finestre temporali diverse: allerte rapide europee RASFF (2012--2025), richiami post-vendita statunitensi FDA (2012--2026) e sorveglianza chimica di laboratorio EFSA / WHO GEMS (1984--2017) \citep{rasff_portal,fda_recalls_portal,who_gems_efsa}. Poiché i record non condividono chiavi di collegamento, i risultati non esprimono nessi causali diretti tra un archivio e l'altro, ma consentono di confrontare controlli alla frontiera, richiami sul mercato e monitoraggio chimico preventivo.
+
+% ============================================================================
+\section{Sintesi Trasversale delle Evidenze}
+\label{sec:concl_synthesis}
+% ============================================================================
+
+Tre conclusioni emergono in modo trasversale dai tre dataset:
+
+\begin{enumerate}
+    \item \textbf{Volume e gravità divergono in tutte le fonti}: le graduatorie basate sui soli conteggi portano a valutazioni errate se non sono affiancate da indicatori di severità o di campionamento. In FDA i comparti più numerosi (\textit{Dispositivi}, \textit{Medicinali}) e le \textit{Adulterazioni farmaci} superano l'80\% in Classe~II, mentre \textit{Prodotti per Animali} (47,65\%), \textit{Cibo e Bevande} (43,57\%), \textit{Salmonella} (86,68\%) e \textit{Listeria} (82,09\%) concentrano la Classe~I. Nel RASFF la \textbf{Polonia} guida per volume (1.478 notifiche) con circa il 60\% di gravità contro il 73\%--83\% di Turchia e India. In EFSA / WHO GEMS, infine, le alte percentuali di positività di Finlandia, Svezia, Norvegia e Svizzera derivano da piani mirati su matrici critiche e dalla presenza naturale di rame e zinco sopra LOD.
+
+    \item \textbf{La tenuta dei controlli dipende dalla gestione post-immissione}: in Europa, con un blocco doganale medio del \textbf{10,6\%}, la maggioranza dei lotti segnalati da partner come India, Turchia ed Egitto supera la frontiera attraverso gli snodi logistici di Germania e Paesi Bassi, generando allerte su merce già distribuita (88,6\% dei rischi gravi). Negli Stati Uniti il \textbf{17,75\%} dei prodotti richiamati (18.555 articoli) resta in stato \textit{In corso}, con la massima incidenza di Classe~I nelle reti \textbf{Regionali (Multi-Stato)} (32,43\%).
+
+    \item \textbf{Specificità microbiologiche e rischi chimici cronici}: le emergenze acute vedono prevalere \textit{Salmonella spp.} nel RASFF (2.893 casi, legata al pollame) e \textit{Listeria} nella catena del freddo FDA (oltre il 52\% dei casi refrigerati e surgelati), oltre al doppio peso dei corpi estranei negli imballaggi metallici (21,3\%). L'analisi EFSA evidenzia invece rischi cronici come il bioaccumulo di cadmio negli organi filtro e l'effetto moltiplicatore dei pannelli multi-residuo, confermando al contempo la riduzione delle positività e delle concentrazioni nel \textit{baby food} (24,73\% contro 37,0\% generale, salvo le fasce alte sui contaminanti di processo).
+\end{enumerate}
+
+% % ============================================================================
+% \section{Confronto tra Qlik Cloud, Tableau e Power BI}
+% \label{sec:concl_bi_comparison}
+% % ============================================================================
+
+% L'uso di tre piattaforme distinte ha mostrato punti di forza e limiti specifici rispetto alla natura di ciascun archivio:
+% \begin{itemize}
+%     \item \textbf{Qlik Cloud (RASFF)} \citep{qlik_docs}: il modello associativo con tabelle ponte \texttt{1:N} e le espressioni in \textit{Set Analysis} su \texttt{Count(DISTINCT NotificationID)} gestiscono in modo diretto i campi multivalore (\texttt{origin}, \texttt{distribution}, \texttt{hazards}) e i flussi di tracciabilità senza duplicare i conteggi. Richiede però particolare cura nello script ETL per gestire i caratteri di escape CSV e impedire che segnaposto residui (\texttt{-}) ricompaiano nelle viste gerarchiche.
+
+%     \item \textbf{Tableau (FDA)} \citep{tableau_docs}: risulta efficace nella comparazione visiva rapida, nella separazione tra granularità di prodotto (\texttt{ID Prodotto}) ed evento (\texttt{ID Evento}) e nel calcolo di dimensioni derivate da testi liberi su estrazioni \texttt{.hyper}. La dipendenza da regole lessicali espone tuttavia a errori di classificazione se le condizioni non vengono testate in ordine stretto, come mostrato dalla sovrapposizione \texttt{"peanut"}/\texttt{"nut"} e dalla mancata fusione delle sedi \textit{Medline Industries LP}.
+
+%     \item \textbf{Microsoft Power BI (EFSA / WHO GEMS)} \citep{powerbi_docs}: il motore VertiPaq (compressione da 516,6~MB a 69,3~MB, $-86,6\%$), lo schema a stella in Power Query~M e le misure DAX gestiscono con fluidità 2,42 milioni di righe, consentendo di escludere i \texttt{null} dal denominatore ($39,63\%$) e di usare \textit{Decomposition Tree}, \textit{Key Influencers} e \textit{Top Segments}. Le viste statistiche automatiche vanno però sempre verificate rispetto alle unità di misura (\texttt{UnitID = 1}) e al significato biologico o campionario dei fattori individuati.
+% \end{itemize}
+
+% % ============================================================================
+% \section{Implicazioni per il Risk Management e il Project Management}
+% \label{sec:concl_implications}
+% % ============================================================================
+
+% I risultati suggeriscono quattro indicazioni pratiche sia per la gestione del rischio alimentare sia per la conduzione di progetti di Business Intelligence:
+
+% \begin{enumerate}
+%     \item \textbf{Controlli di frontiera basati su gravità e penetrazione}: affiancare ai volumi assoluti la quota di rischio grave e la percentuale non intercettata in dogana, concentrando le verifiche RASFF sugli snodi di Germania e Paesi Bassi, sui flussi critici extra-UE (India, Turchia) e sulle stagionalità di patogeni, pesticidi e micotossine.
+
+%     \item \textbf{Gestione a progetto della chiusura dei richiami}: monitorare i ritiri FDA come progetti con scadenze, conferme di ricezione lungo la distribuzione e controllo delle posizioni aperte (18.555 articoli \textit{In corso}), dando priorità alle reti regionali multi-Stato dove si concentra il 32,43\% dei richiami di Classe~I.
+
+%     \item \textbf{Presidi HACCP su freddo, imballaggi e processi termici}: tradurre i pattern emersi (\textit{Listeria} nei prodotti refrigerati e surgelati, corpi estranei nelle lattine metalliche, contaminanti di processo nel \textit{baby food}) in verifiche mirate su sanificazione, integrità meccanica e trattamenti termici.
+
+%     \item \textbf{Data Governance e gestione del rischio nei progetti BI}: sul piano del \textit{Project Management}, il lavoro sui tre archivi conferma che il rischio principale si concentra nella qualità dei dati prima ancora che nelle dashboard. Definire dizionari dati espliciti e controlli di riconciliazione all'ingresso (su escape CSV, disallineamenti tra gravità prodotto/evento, scale di \texttt{UnitID = 1}, valori \texttt{null} e pannelli multi-residuo su \texttt{SerialNumber}) evita errori silenziosi nelle viste finali.
+% \end{enumerate}
+
+% ============================================================================
+\section{Limiti Attuali e Sviluppi Futuri}
+\label{sec:concl_future}
+% ============================================================================
+
+Tre interventi completano il lavoro in prospettiva futura:
+\begin{enumerate}
+    \item \textbf{Correzione delle anomalie residue nei modelli}: uniformare metrologicamente i record EFSA con \texttt{UnitID = 1}; correggere nel modello Tableau la precedenza di \texttt{"peanut"} su \texttt{"nut"} e unificare le varianti aziendali (\textit{Medline Industries LP}); filtrare i segnaposto \texttt{'-'} residui nella treemap di Qlik.
+    \item \textbf{Aggiornamento automatico degli archivi}: impostare estrazioni periodiche tracciate dai portali istituzionali RASFF, openFDA ed EFSA con storicizzazione delle versioni.
+    \item \textbf{Armonizzazione delle chiavi di tracciabilità}: adottare identificativi condivisi di matrice alimentare, lotto e stabilimento (raccordando codici \textit{FoodEx2}, classificazioni doganali e numeri \textit{FEI}) per collegare in futuro sorveglianza chimica preventiva, allerte di frontiera e richiami post-vendita.
+\end{enumerate}

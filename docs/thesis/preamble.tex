@@ -126,7 +126,7 @@
 % 2) \dashboardfig[width]{filename}{caption}{label}:
 %    cerca in images/, poi in figures/ e infine in ../Tableau/; se assente mostra un segnaposto pulito
 \newcommand{\dashboardfig}[4][\textwidth]{%
-  \begin{figure}[htbp]
+  \begin{figure}[H]
     \centering
     \IfFileExists{images/#2}{%
       \includegraphics[width=#1,keepaspectratio]{images/#2}%

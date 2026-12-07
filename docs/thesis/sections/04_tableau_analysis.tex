@@ -8,18 +8,23 @@ Il modulo \textit{Tableau} analizza i 104.537 prodotti richiamati (su 37.848 eve
 \label{sec:tableau_dash1}
 % ============================================================================
 
-La Dashboard~1 (Figura~\ref{fig:tableau_dash1}) mette a confronto la distribuzione geografica degli eventi con la gravità per comparto merceologico e per azienda notificante.
+La Dashboard~1 (Figura~\ref{fig:tableau_dash1}), intitolata \textit{Geografia Industriale, Settori Merceologici e Responsabilità Aziendale}, costituisce la vista introduttiva dell'analisi sui richiami FDA, mettendo a confronto la distribuzione geografica degli eventi con il profilo di gravità per comparto merceologico e per azienda notificante.
 
 \dashboardfig{tableau_dash1.jpeg}{Dashboard 1 Tableau: Geografia Industriale, Settori Merceologici e Responsabilità Aziendale.}{fig:tableau_dash1}
 
-\subsection{Distribuzione Territoriale per Evento Distinto}
-Contare gli eventi distinti sulla mappa anziché i singoli codici articolo evita che richiami con centinaia di referenze alterino il peso di uno Stato. I poli principali sono \textbf{California} (oltre 4.500 eventi), \textbf{New Jersey}, \textbf{Florida}, \textbf{Pennsylvania} e \textbf{Illinois} (quest'ultimo con la media articoli per evento più alta tra i primi cinque). Tra i territori extra-continentali spicca \textbf{Puerto Rico}, sede di numerosi impianti farmaceutici e biomedicali, mentre restano esclusi dalla mappa circa 2.200 eventi riferiti ad aziende extra-USA prive di codice statale.
+\subsection{Obiettivo e Utilità per l'Utente}
+L'obiettivo principale della Dashboard~1 è offrire a responsabili della qualità, analisti regolatori e auditor di filiera una lettura congiunta della provenienza territoriale degli eventi di richiamo, della divergenza tra volume complessivo e severità clinica nei diversi settori regolamentati e della responsabilità delle principali aziende coinvolte, prima di approfondire cause, dinamiche temporali e logistica nelle schermate successive.
 
-\subsection{Incidenza della Classe~I nei Diversi Comparti}
-Incrociando settore e classe di rischio \citep{fda_recall_classes} sui 104.537 prodotti (Tabella~\ref{tab:tableau_sector_lethality}), volume e pericolosità seguono andamenti opposti:
+Sul piano operativo, questa impostazione evita le distorsioni tipiche delle graduatorie basate sui soli conteggi di articoli: permette di distinguere i poli industriali ad alta concentrazione di eventi da quelli caratterizzati da singoli richiami con molte referenze, e di separare i comparti ad alto volume ma rischio reversibile da quelli che concentrano i richiami gravi o fatali di Classe~I. Tramite i filtri laterali, l'utente può inoltre isolare specifici anni di classificazione, settori merceologici o classi di rischio per ricalcolare dinamicamente mappa e classifiche.
+
+\subsection{Struttura della Dashboard e Descrizione delle Visualizzazioni}
+La schermata adotta una griglia asimmetrica a due colonne principali affiancata sul margine destro da una barra verticale dedicata a legende e filtri interattivi: la colonna sinistra impila la mappa territoriale e il profilo percentuale per settore, mentre la colonna destra dedica l'intera altezza alla graduatoria aziendale. Non sono presenti schede KPI autonome, poiché i valori di riferimento e i conteggi esatti sono integrati direttamente nella legenda della mappa (da 1 a 4.522 eventi) e sulle barre dei grafici. Nel dettaglio, la dashboard comprende quattro componenti visivi:
+
 \begin{itemize}
-    \item \textbf{Dispositivi} e \textbf{Medicinali} costituiscono oltre metà dell'archivio, ma ricadono per oltre l'80\% in \textbf{Classe~II} (rischi reversibili), con meno del 10\% in Classe~I. I \textbf{Prodotti Biologici} presentano quasi un terzo di richiami documentali o procedurali di \textbf{Classe~III} ($\approx 32\%$) e meno dell'1\% in Classe~I.
-    \item \textbf{Prodotti per Animali} ($\approx 48\%$) e \textbf{Cibo e Bevande} ($\approx 44\%$) registrano invece le quote più alte di \textbf{Classe~I} (rischio grave o fatale). Il solo comparto alimentare genera circa due terzi di tutti i richiami di Classe~I dell'intera FDA, pur rappresentando meno del 30\% del totale prodotti.
+    \item \textbf{Barra laterale di legende e filtri interattivi} (margine destro): riunisce le legende \textit{N\textsuperscript{o} Eventi di Richiamo} (scala cromatica continua da 1 a 4.522) e \textit{Classe di Rischio FDA} (blu per \textit{Classe~I}, arancione per \textit{Classe~II}, grigio per \textit{Classe~III}), insieme a tre controlli di selezione: il menu a tendina \textit{Anno di Classificazione} e le liste a spunta \textit{Settore Merceologico} (sette comparti) e \textit{Classe di Rischio FDA}.
+    \item \textbf{Mappa a simboli proporzionali -- \textit{Concentrazione Territoriale USA per Stato}} (colonna sinistra, riquadro superiore): su base cartografica Mapbox/OpenStreetMap, dimensiona e colora ciascuno Stato in base al conteggio degli \textbf{eventi distinti} (\texttt{CNTD(ID Evento)}), evitando così che richiami con centinaia di codici articolo alterino il peso territoriale di uno Stato. I poli principali sono \textbf{California} (oltre 4.500 eventi, fino al massimo di 4.522), \textbf{New Jersey}, \textbf{Florida}, \textbf{Pennsylvania} e \textbf{Illinois} (quest'ultimo con la media articoli per evento più alta tra i primi cinque). Tra i territori extra-continentali spicca \textbf{Puerto Rico}, sede di numerosi impianti farmaceutici e biomedicali, mentre restano esclusi dalla mappa circa 2.200 eventi riferiti ad aziende extra-USA prive di codice statale.
+    \item \textbf{Grafico a barre orizzontali impilate al 100\% -- \textit{Profilo di Letalità per Settore Merceologico}} (colonna sinistra, riquadro inferiore): confronta le quote percentuali di Classe~I, II e III lungo i sette comparti sui 104.537 prodotti richiamati \citep{fda_recall_classes}, riepilogati con i valori assoluti in Tabella~\ref{tab:tableau_sector_lethality}. Volume e pericolosità seguono andamenti opposti: \textbf{Dispositivi} e \textbf{Medicinali} costituiscono oltre metà dell'archivio, ma ricadono per oltre l'80\% in \textbf{Classe~II} (rischi reversibili), con meno del 10\% in Classe~I; i \textbf{Prodotti Biologici} presentano quasi un terzo di richiami documentali o procedurali di \textbf{Classe~III} ($\approx 32\%$) e meno dell'1\% in Classe~I; al contrario, \textbf{Prodotti per Animali} ($\approx 48\%$) e \textbf{Cibo e Bevande} ($\approx 44\%$) registrano le quote più alte di \textbf{Classe~I} (rischio grave o fatale), con il solo comparto alimentare che genera circa due terzi di tutti i richiami di Classe~I dell'intera FDA pur rappresentando meno del 30\% del totale prodotti.
+    \item \textbf{Grafico a barre orizzontali impilate -- \textit{Classifica Top 15 Aziende per Volume e Gravità}} (colonna destra, a tutta altezza): ordina le prime 15 aziende notificanti per \textit{N\textsuperscript{o} Prodotti Richiamati} stratificando ciascuna barra per classe FDA. La stessa divaricazione settoriale riappare tra i primi operatori: in cima per volumi stanno produttori di dispositivi, diagnostica e banche del sangue quasi interamente in Classe~II e~III (\textit{ICU Medical}, \textit{Zimmer Biomet}, \textit{Medline Industries LP - Northfield}, \textit{Siemens Medical Solutions USA}, \textit{OneBlood}, \textit{American National Red Cross}). Per contro, pochi operatori alimentari, omeopatici e di kit medici concentrano una quota elevata di richiami in Classe~I: spiccano \textbf{Garden-Fresh Foods} e \textbf{King Bio} (entrambi oltre il 94\% in Classe~I), seguiti da \textbf{Customed} e \textbf{Newly Weds Foods}. Resta aperto un limite di normalizzazione anagrafica: \textit{Medline Industries LP} compare due volte nella graduatoria perché la pulizia dei suffissi non ha fuso la variante con sede \textit{- Northfield}.
 \end{itemize}
 
 \begin{table}[htbp]
@@ -41,9 +46,6 @@ Tabacco & 9 & 0,00 & 100,00 & 0,00 \\
 \end{tabularx}
 \end{table}
 
-\subsection{Top 15 Aziende e Limite nella Pulizia Anagrafica}
-La stessa divisione riappare tra le prime 15 aziende in Figura~\ref{fig:tableau_dash1}: in cima per volumi stanno produttori di dispositivi, diagnostica e banche del sangue quasi interamente in Classe~II e~III (\textit{ICU Medical}, \textit{Zimmer Biomet}, \textit{Medline Industries LP - Northfield}, \textit{Siemens Medical Solutions USA}, \textit{OneBlood}, \textit{American National Red Cross}). Per contro, pochi operatori alimentari, omeopatici e di kit medici concentrano una quota elevata di richiami in Classe~I: spiccano \textbf{Garden-Fresh Foods} e \textbf{King Bio} (entrambi oltre il 94\% in Classe~I), seguiti da \textbf{Customed} e \textbf{Newly Weds Foods}. Resta aperto un limite di normalizzazione anagrafica: \textit{Medline Industries LP} compare due volte nella graduatoria perché la pulizia dei suffissi non ha fuso la variante con sede \textit{- Northfield}.
-
 \keyinsight{Insight -- Dashboard 1}{%
 I volumi FDA sono guidati da dispositivi medici e farmaci (oltre l'80\% in Classe~II), mentre circa due terzi dei rischi gravi o fatali di Classe~I appartengono a \textit{Cibo e Bevande} ($\approx 44\%$ di Classe~I) e ai \textit{Prodotti per Animali} ($\approx 48\%$).}
 
@@ -52,14 +54,24 @@ I volumi FDA sono guidati da dispositivi medici e farmaci (oltre l'80\% in Class
 \label{sec:tableau_dash2}
 % ============================================================================
 
-Esclusa la classe residuale \textit{Altro} (circa il 58\% del totale, dovuta soprattutto a difetti meccanici o formali generici), la Dashboard~2 (Figura~\ref{fig:tableau_dash2}) analizza i 43.856 articoli classificati nelle sei macro-cause principali.
+Esclusa la classe residuale \textit{Altro} (circa il 58\% del totale, dovuta soprattutto a difetti meccanici o formali generici), la Dashboard~2 (Figura~\ref{fig:tableau_dash2}), intitolata \textit{Epidemiologia delle Cause, Focus Allergeni e Trend Storico}, analizza i 43.856 articoli classificati nelle sei macro-cause principali, affiancandone l'evoluzione pluriennale e il dettaglio sugli allergeni non dichiarati.
 
 \dashboardfig{tableau_dash2.png}{Dashboard 2 Tableau: Epidemiologia delle Cause, Focus Allergeni e Trend Storico.}{fig:tableau_dash2}
 
-\subsection{Frequenza vs Gravità delle Sei Macro-Cause}
-Come riassunto in Tabella~\ref{tab:tableau_causes_lethality}, le \textbf{adulterazioni dei farmaci} sono la causa più frequente (oltre 17.500 prodotti), ma hanno la quota minore di Classe~I ($\approx 7\%$, contro $\approx 86\%$ in Classe~II); anche i \textbf{corpi estranei} restano in larga parte in Classe~II ($\approx 83\%$). Al contrario, le contaminazioni batteriche presentano la gravità più alta: \textbf{Salmonella} ($\approx 87\%$ di Classe~I), \textbf{Listeria} ($\approx 82\%$, oltre 6.200 prodotti) ed \textbf{E.Coli} ($\approx 64\%$). Gli \textbf{allergeni non dichiarati} si collocano in fascia intermedia ($\approx 34\%$ Classe~I).
+\subsection{Obiettivo e Utilità per l'Utente}
+L'obiettivo della Dashboard~2 è identificare quali cause cliniche e contaminazioni guidano la severità dei richiami FDA, in quali anni si concentrano le principali ondate storiche e quali allergeni ricorrono con maggiore frequenza nei prodotti ritirati dal mercato.
 
-Va tuttavia segnalato un limite metodologico nella classificazione testuale: poiché le regole \texttt{CONTAINS()} non filtrano preventivamente sul comparto di prodotto, circa il 27\% dei richiami etichettati come \textit{Adulterazioni farmaci} riguarda in realtà prodotti non farmaceutici (soprattutto dispositivi medici catturati da termini come \texttt{sterility}, \texttt{cgmp} e \texttt{adulterat}), mentre circa il 45\% di \textit{Corpi estranei} appartiene ai dispositivi medici (superando il comparto alimentare, $\approx 41\%$) per difetti meccanici di componenti.
+Per responsabili assicurazione qualità, team HACCP e autorità di vigilanza sull'etichettatura, la schermata consente di separare le non conformità ad alto volume ma gravità moderata dalle emergenze batteriche ad altissima incidenza di Classe~I, monitorare l'andamento temporale delle diverse famiglie causali tra il 2012 e il 2026 e orientare le verifiche sui principali allergeni non dichiarati. Tramite la barra laterale, l'analisi può essere ristretta a specifici anni o comparti merceologici.
+
+\subsection{Struttura della Dashboard e Descrizione delle Visualizzazioni}
+La dashboard replica la griglia asimmetrica a due colonne affiancata sul margine destro dalla barra di legende e filtri: la colonna sinistra sovrappone il confronto tra frequenza e gravità delle sei macro-cause e la relativa serie storica, mentre la colonna destra dedica l'intera altezza alla mappa a bolle degli allergeni. Anche in questa vista non figurano schede KPI isolate, poiché i volumi di riferimento sono riportati direttamente sui segmenti delle barre e dentro le bolle. Nel dettaglio, la schermata integra quattro componenti visivi:
+
+\begin{itemize}
+    \item \textbf{Barra laterale di legende e filtri interattivi} (margine destro): visualizza le legende cromatiche per \textit{Classe di Rischio FDA} e \textit{Categoria Ragione di Richiamo} (sei classi), abbinate al filtro \textit{Anno di Classificazione} e alla lista a spunta \textit{Settore Merceologico}.
+    \item \textbf{Grafico a barre orizzontali impilate -- \textit{Confronto Frequenza vs Letalità delle 6 Cause di Richiamo}} (colonna sinistra, riquadro superiore): mostra la ripartizione per classe di rischio dei 43.856 prodotti classificati nelle sei macro-cause (Tabella~\ref{tab:tableau_causes_lethality}). Le \textbf{adulterazioni dei farmaci} rappresentano la causa più frequente (oltre 17.500 prodotti), ma registrano la quota minore di Classe~I ($\approx 7\%$, contro $\approx 86\%$ in Classe~II); anche i \textbf{corpi estranei} restano in larga parte in Classe~II ($\approx 83\%$). Al contrario, le contaminazioni batteriche presentano la gravità più elevata: \textbf{Salmonella} ($\approx 87\%$ di Classe~I), \textbf{Listeria} ($\approx 82\%$, oltre 6.200 prodotti) ed \textbf{E.Coli} ($\approx 64\%$), mentre gli \textbf{allergeni non dichiarati} si collocano in fascia intermedia ($\approx 34\%$ Classe~I).
+    \item \textbf{Grafico ad aree impilate -- \textit{Evoluzione Storica delle 6 Cause dal 2012 al 2026}} (colonna sinistra, riquadro inferiore): rappresenta il \textit{Conteggio di ID Prodotto} lungo \textit{Data Centro Classificazione} per le sei macro-cause (circa il 42\% dell'archivio, mentre sull'intero dataset FDA il picco cade nel 2016) e va letto ricordando che sia il \textbf{2012} (da giugno) sia il \textbf{2026} (fino a ottobre) sono anni parziali. Tra gli anni interi, i casi classificati salgono al massimo nel \textbf{2015} (spinti da \textit{Adulterazioni farmaci} e \textit{Listeria}), con picchi secondari per \textit{Allergeni non dichiarati} nel 2017 e \textit{Corpi estranei} nel 2019; dopo la flessione pandemica del 2020--2021, i richiami risalgono nel \textbf{2023} per poi ridiscendere nel 2024--2025.
+    \item \textbf{Grafico a bolle compatte -- \textit{Mappa degli Allergeni Reali}} (colonna destra, a tutta altezza): codifica tramite area e colore il volume associato ai singoli allergeni e alla presenza multipla. \textit{Più Allergeni Contemporaneamente} raccoglie 2.766 segnalazioni ($\approx 35\%$ della mappa), mentre tra i singoli allergeni domina \textbf{Latte / Latticini} (2.084 casi, $\approx 26\%$), davanti a \textit{Frutta a guscio} (870), \textit{Soia} (726), \textit{Grano / Glutine} (519), \textit{Uova} (448), \textit{Solfiti} (231, bolla priva di etichetta numerica in figura), \textit{Pesce / Crostacei} (216) e \textit{Sesamo} (94).
+\end{itemize}
 
 \begin{table}[htbp]
 \centering
@@ -81,10 +93,12 @@ E.Coli & 563 & 361 (64,12\%) & 182 (32,33\%) & 20 (3,55\%) \\
 \end{tabularx}
 \end{table}
 
-\subsection{Ondate Storiche e Artefatti Lessicali sugli Allergeni}
-La serie storica della Figura~\ref{fig:tableau_dash2} isola le sole sei macro-cause (circa il 42\% dell'archivio, mentre sull'intero dataset FDA il picco cade nel 2016) e va letta ricordando che sia il \textbf{2012} (da giugno) sia il \textbf{2026} (fino a ottobre) sono anni parziali. Tra gli anni interi, i casi classificati salgono al massimo nel \textbf{2015} (spinti da \textit{Adulterazioni farmaci} e \textit{Listeria}), con picchi secondari per \textit{Allergeni non dichiarati} nel 2017 e \textit{Corpi estranei} nel 2019; dopo la flessione pandemica del 2020--2021, i richiami risalgono nel \textbf{2023} per poi ridiscendere nel 2024--2025.
-
-Nella mappa degli allergeni, \textbf{Latte / Latticini} è il primo singolo allergene ($\approx 26\%$ della mappa), davanti a \textit{Frutta a guscio}, \textit{Soia}, \textit{Grano / Glutine} e \textit{Uova}. La bolla \textit{Arachidi} non compare in figura perché la sottostringa \texttt{"peanut"} attiva anche il controllo su \texttt{"nut"}, spostando circa 1.050 richiami dentro \textit{Più Allergeni Contemporaneamente} ($\approx 35\%$). Due ulteriori distorsioni spiegano lo scarto volumetrico rispetto alla Tabella~\ref{tab:tableau_causes_lethality} (circa 8.000 bolle contro 7.651 righe): \texttt{Dettaglio Allergene} viene calcolato senza filtrare i soli \textit{Allergeni non dichiarati} (includendo così richiami per \textit{Salmonella} o \textit{Listeria} che citano ingredienti allergenici) e la sottostringa \texttt{"nut"} genera falsi positivi su parole non pertinenti quali \texttt{minute(s)} e \texttt{nutrition(al)}.
+\subsection{Limiti Metodologici e Artefatti Lessicali}
+L'analisi di riconciliazione sui dati sorgente evidenzia due limiti strutturali introdotti dalle regole testuali a sottostringa (\texttt{CONTAINS()}):
+\begin{itemize}
+    \item \textbf{Sovrapposizioni cross-settore nelle macro-cause}: poiché le regole non filtrano preventivamente sul comparto di prodotto, circa il 27\% dei richiami etichettati come \textit{Adulterazioni farmaci} riguarda in realtà prodotti non farmaceutici (soprattutto dispositivi medici catturati da termini quali \texttt{sterility}, \texttt{cgmp} e \texttt{adulterat}), mentre circa il 45\% di \textit{Corpi estranei} appartiene ai dispositivi medici (superando il comparto alimentare, $\approx 41\%$) per difetti meccanici di componenti.
+    \item \textbf{Artefatti lessicali nella mappa allergeni}: la bolla \textit{Arachidi} non compare in Figura~\ref{fig:tableau_dash2} perché la sottostringa \texttt{"peanut"} attiva anche il controllo su \texttt{"nut"}, spostando circa 1.050 richiami dentro \textit{Più Allergeni Contemporaneamente}. Due ulteriori distorsioni spiegano inoltre lo scarto volumetrico rispetto alla Tabella~\ref{tab:tableau_causes_lethality} (circa 8.000 bolle contro 7.651 righe): \texttt{Dettaglio Allergene} viene calcolato senza filtrare i soli \textit{Allergeni non dichiarati} (includendo così richiami per \textit{Salmonella} o \textit{Listeria} che citano ingredienti allergenici) e la sottostringa \texttt{"nut"} genera falsi positivi su parole non pertinenti quali \texttt{minute(s)} e \texttt{nutrition(al)}.
+\end{itemize}
 
 \keyinsight{Insight -- Dashboard 2}{%
 \textit{Salmonella} ($\approx 87\%$) e \textit{Listeria} ($\approx 82\%$) concentrano la Classe~I, mentre \textit{Adulterazioni farmaci} ($\approx 7\%$) e \textit{Corpi estranei} ($\approx 12\%$) restano prevalentemente in Classe~II ma risentono di sovrapposizioni cross-settore verso i dispositivi medici. Sugli allergeni domina il latte ($\approx 26\%$), ma le regole \texttt{CONTAINS()} mostrano collisioni tra \texttt{"peanut"}/\texttt{"nut"}, falsi positivi su \texttt{"nut"} e inclusione di richiami microbici.}
@@ -94,18 +108,24 @@ Nella mappa degli allergeni, \textbf{Latte / Latticini} è il primo singolo alle
 \label{sec:tableau_dash3}
 % ============================================================================
 
-La Dashboard~3 (Figura~\ref{fig:tableau_dash3}) verifica lo stato di chiusura dei ritiri e il legame tra modalità di conservazione, materiale di imballaggio ed estensione geografica della distribuzione.
+La Dashboard~3 (Figura~\ref{fig:tableau_dash3}) completa l'analisi FDA verificando lo stato di chiusura amministrativa dei ritiri e il legame tra modalità di conservazione, materiale di imballaggio ed estensione geografica della distribuzione.
 
 \dashboardfig{tableau_dash3.png}{Dashboard 3 Tableau: Governance Operativa, Portata Distributiva, Conservazione e Packaging.}{fig:tableau_dash3}
 
-\subsection{Stato Amministrativo dei Richiami In Corso}
-Sul totale dei prodotti, circa l'81\% risulta \textit{Terminato} e l'1,4\% \textit{Completato} in attesa di verifica formale, mentre quasi il 18\% rimane \textit{In corso}. Tale quota non implica tuttavia che un prodotto su cinque si trovi ancora sugli scaffali: secondo la normativa FDA (\textit{21 CFR Part 7}), \texttt{Ongoing} indica uno stato procedurale aperto fino alla chiusura amministrativa formale (\textit{Termination}). Oltre tre quarti delle posizioni aperte si concentra infatti negli anni più recenti (2023--2026, fino all'81\% sui richiami del 2026), contro percentuali trascurabili (0,1\%--4\%) sul periodo 2012--2019.
+\subsection{Obiettivo e Utilità per l'Utente}
+L'obiettivo della Dashboard~3 è chiarire quanto incida la quota di richiami ancora formalmente aperti rispetto al ciclo amministrativo FDA, quali pericoli prevalgano nei regimi della catena del freddo e nei materiali di confezionamento e in quale fascia distributiva si concentri la massima severità clinica.
 
-\subsection{Catena del Freddo e Artefatti sui Materiali di Imballaggio}
-Le dimensioni estratte da \texttt{Product Description} vanno distinte tra pattern reali e limiti delle espressioni lessicali:
+Per coordinatori della gestione richiami, responsabili della logistica refrigerata e team HACCP, questa schermata permette di pianificare verifiche mirate lungo la catena del freddo e la distribuzione multi-Stato, distinguendo correttamente le posizioni aperte per iter burocratico dalle criticità reali di mercato e separando i segnali affidabili sugli imballaggi dagli artefatti di classificazione testuale.
+
+\subsection{Struttura della Dashboard e Descrizione delle Visualizzazioni}
+La schermata organizza i contenuti in una griglia regolare $2\times 2$, affiancata sul margine destro da una barra verticale con legende e filtri: la fascia superiore accosta il profilo per regime termico e lo stato amministrativo dei richiami, mentre la fascia inferiore mette in relazione il confezionamento e la matrice tra portata distributiva e classe di rischio. Non sono presenti schede KPI autonome, poiché i conteggi esatti dello stato dei ritiri compaiono direttamente sugli spicchi del grafico a torta. Nel dettaglio, la dashboard integra cinque componenti visivi:
+
 \begin{itemize}
-    \item \textbf{Catena del freddo (Tabella~\ref{tab:tableau_cold_chain})}: a \textit{Temperatura Ambiente / Altro} ($\approx 87\%$ dei 43.856 prodotti classificati) prevalgono le \textit{Adulterazioni farmaci}; nei regimi refrigerati e surgelati domina invece nettamente la \textbf{Listeria} (oltre il 52\% in entrambi i regimi), seguita nei surgelati dagli \textit{Allergeni non dichiarati}.
-    \item \textbf{Confezionamento (Tabella~\ref{tab:tableau_packaging})}: i prodotti con materiale riconosciuto sono circa 29.000 sull'intero dataset ($\approx 28\%$), che scendono a 17.665 ($\approx 40\%$ di 43.856) nell'incrocio con le sei macro-cause. Se \textit{Vetro / Bottiglia / Barattolo} si concentra sulle \textit{Adulterazioni farmaci} ($\approx 74\%$, flaconi e fiale) e \textit{Plastica / Busta} si ripartisce tra più cause, l'apparente raddoppio dei \textit{Corpi estranei} in \textit{Lattina / Metallo} (21,3\% contro il 9,6\%--10,5\% delle altre colonne) costituisce un \textbf{artefatto di stringa}: la regola \texttt{CONTAINS(..., "can")} intercetta parole prive di attinenza metallica (\texttt{american}, \texttt{canada}, \texttt{cantaloupe}, \texttt{pecan}, \texttt{cannula}, \texttt{candy}, \texttt{lubricant}). Oltre l'80\% della colonna (e quasi il 70\% della cella \textit{Corpi estranei}) risulta un falso positivo, con prevalenza di dispositivi medici ($\approx 58\%$) anziché lattine alimentari; non è quindi sostenibile alcuna inferenza di maggior rischio sugli imballaggi metallici.
+    \item \textbf{Barra laterale di legende e filtri interattivi} (margine destro): ospita le legende per \textit{Ragioni di Richiamo} (sei colori) e \textit{Stato} (\textit{Completato}, \textit{In corso}, \textit{Terminato}), oltre alle due liste a spunta \textit{Categoria di Richiamo} (con le sei macro-cause selezionate e l'esclusione della classe residuale \textit{Altro}) e \textit{Tipo Packaging} (con le quattro classi riconosciute selezionate e l'esclusione di \textit{Altro / Non specificato}).
+    \item \textbf{Grafico a barre verticali impilate -- \textit{Ruolo della Catena del Freddo}} (fascia superiore sinistra): ripartisce i 43.856 prodotti classificati per \textit{Modalità Conservazione} e macro-causa (Tabella~\ref{tab:tableau_cold_chain}). A \textit{Temperatura Ambiente / Altro} ($\approx 87\%$ del sottoinsieme) prevalgono le \textit{Adulterazioni farmaci}, mentre nei regimi refrigerati e surgelati domina nettamente la \textbf{Listeria} (oltre il 52\% in entrambi i regimi: 55,8\% in \textit{Refrigerato / Fresco} e 52,4\% in \textit{Surgelato}), seguita nei surgelati dagli \textit{Allergeni non dichiarati} (26,4\%).
+    \item \textbf{Grafico a torta -- \textit{Quote di Richiami sul Mercato}} (fascia superiore destra): suddivide tutti i 104.537 prodotti per stato amministrativo, evidenziando \textbf{84.502} articoli \textit{Terminato} ($\approx 81\%$), \textbf{1.480} \textit{Completato} in attesa di verifica formale (1,4\%) e \textbf{18.555} ancora \textit{In corso} (quasi il 18\%). Tale quota non implica tuttavia che un prodotto su cinque si trovi ancora sugli scaffali: secondo la normativa FDA (\textit{21 CFR Part 7}), \texttt{Ongoing} indica uno stato procedurale aperto fino alla chiusura amministrativa formale (\textit{Termination}). Oltre tre quarti delle posizioni aperte si concentra infatti negli anni più recenti (2023--2026, fino all'81\% sui richiami del 2026), contro percentuali trascurabili (0,1\%--4\%) sul periodo 2012--2019.
+    \item \textbf{Grafico a barre orizzontali impilate -- \textit{Correlazione tra Packaging e Rischi}} (fascia inferiore sinistra): esamina i 17.665 prodotti classificati sia sulle quattro famiglie di materiale riconosciute sia sulle sei macro-cause (a fronte di circa 29.000 prodotti, $\approx 28\%$, con materiale riconosciuto sull'intero dataset). \textit{Vetro / Bottiglia / Barattolo} si concentra sulle \textit{Adulterazioni farmaci} ($\approx 74\%$, flaconi e fiale) e \textit{Plastica / Busta} si distribuisce tra più cause, mentre l'apparente picco di \textit{Corpi estranei} in \textit{Lattina / Metallo} richiede la verifica critica illustrata nella sottosezione seguente.
+    \item \textbf{Matrice a bolle -- \textit{Portata Distributiva vs Severità Clinica}} (fascia inferiore destra): incrocia \textit{Portata Distributiva} sulle righe e \textit{Classe Prodotto} sulle colonne sull'intero dataset (104.537 prodotti, Tabella~\ref{tab:tableau_matrix}), codificando il volume attraverso dimensione e intensità cromatica. I richiami più gravi non coincidono con la distribuzione nazionale o globale: mentre \textit{Nazionale} ($\approx 80\%$) e \textit{Internazionale / Export} ($\approx 76\%$) concentrano soprattutto la Classe~II, è la fascia \textbf{Regionale (Multi-Stato)} a raccogliere la quota più alta di \textbf{Classe~I} ($\approx 32\%$, oltre il doppio dell'incidenza nazionale). Sui dati grezzi tale primato è trainato soprattutto dai comparti alimentare e veterinario (oltre il 93\% dei richiami regionali di Classe~I), più che dai soli prodotti refrigerati ($\approx 21\%$ esplicitamente classificati come tali). La distribuzione \textbf{Locale (Singolo Stato)} registra invece la percentuale più elevata di errori formali di \textbf{Classe~III} ($\approx 21\%$).
 \end{itemize}
 
 \begin{table}[htbp]
@@ -127,6 +147,27 @@ E.Coli & 478 (1,2\%) & 56 (1,8\%) & 29 (1,1\%) \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Matrice ``Portata Distributiva vs Severità Clinica'' sull'intero dataset (104.537 prodotti).}
+\label{tab:tableau_matrix}
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Portata Distributiva} & \textbf{Totale} & \textbf{Classe I} & \textbf{Classe II} & \textbf{Classe III} \\
+\midrule
+Internazionale / Export & 33.155 & 6.958 (20,99\%) & 25.089 (75,67\%) & 1.108 (3,34\%) \\
+Nazionale (Tutti gli USA) & 28.633 & 3.378 (11,80\%) & 23.026 (80,42\%) & 2.229 (7,78\%) \\
+Regionale (Multi-Stato) & 23.745 & 7.700 (32,43\%) & 14.323 (60,32\%) & 1.722 (7,25\%) \\
+Locale (Singolo Stato) & 19.004 & 2.129 (11,20\%) & 12.901 (67,89\%) & 3.974 (20,91\%) \\
+\midrule
+\textbf{Totale Complessivo} & \textbf{104.537} & \textbf{20.165 (19,29\%)} & \textbf{75.339 (72,07\%)} & \textbf{9.033 (8,64\%)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Verifica Critica: Artefatto Lessicale su \textit{Lattina / Metallo}}
+Come mostrato in Tabella~\ref{tab:tableau_packaging}, l'incrocio tra confezionamento e macro-cause sembrerebbe segnalare un raddoppio dei \textit{Corpi estranei} nella categoria \textit{Lattina / Metallo} (21,3\% contro il 9,6\%--10,5\% delle altre colonne). L'ispezione del testo sorgente dimostra tuttavia che tale picco costituisce un \textbf{artefatto di stringa}: la regola \texttt{CONTAINS(..., "can")} intercetta parole prive di qualsiasi attinenza con gli imballaggi metallici (\texttt{american}, \texttt{canada}, \texttt{cantaloupe}, \texttt{pecan}, \texttt{cannula}, \texttt{candy}, \texttt{lubricant}). Oltre l'80\% della colonna (e quasi il 70\% della cella \textit{Corpi estranei}) risulta così un falso positivo, con prevalenza di dispositivi medici ($\approx 58\%$) anziché lattine alimentari; non è quindi sostenibile alcuna inferenza di maggior rischio sugli imballaggi metallici.
 
 \begin{table}[htbp]
 \centering
@@ -151,27 +192,6 @@ E.Coli & 244 (2,9\%) & 22 (0,5\%) & 14 (0,6\%) & 19 (0,9\%) \\
 }
 \par\smallskip
 {\footnotesize\textsuperscript{*}Colonna viziata per oltre l'80\% da falsi positivi della sottostringa \texttt{"can"} (es.\ \texttt{american}, \texttt{canada}, \texttt{cantaloupe}, \texttt{cannula}); i valori di \textit{Corpi estranei} riflettono soprattutto dispositivi medici.}
-\end{table}
-
-\subsection{Portata Distributiva e Gravità Clinica}
-La matrice finale (Tabella~\ref{tab:tableau_matrix}) mostra che i richiami più gravi non coincidono con la distribuzione nazionale o globale: mentre \textit{Nazionale} ($\approx 80\%$) e \textit{Internazionale / Export} ($\approx 76\%$) concentrano soprattutto la Classe~II, è la fascia \textbf{Regionale (Multi-Stato)} a raccogliere la quota più alta di \textbf{Classe~I} ($\approx 32\%$, oltre il doppio dell'incidenza nazionale). Sui dati grezzi tale primato è trainato soprattutto dai comparti alimentare e veterinario (oltre il 93\% dei richiami regionali di Classe~I), più che dai soli prodotti refrigerati ($\approx 21\%$ esplicitamente classificati come tali). La distribuzione \textbf{Locale (Singolo Stato)} registra invece la percentuale più elevata di errori formali di \textbf{Classe~III} ($\approx 21\%$).
-
-\begin{table}[ht]
-\centering
-\caption{Matrice ``Portata Distributiva vs Severità Clinica'' sull'intero dataset (104.537 prodotti).}
-\label{tab:tableau_matrix}
-\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
-\toprule
-\textbf{Portata Distributiva} & \textbf{Totale} & \textbf{Classe I} & \textbf{Classe II} & \textbf{Classe III} \\
-\midrule
-Internazionale / Export & 33.155 & 6.958 (20,99\%) & 25.089 (75,67\%) & 1.108 (3,34\%) \\
-Nazionale (Tutti gli USA) & 28.633 & 3.378 (11,80\%) & 23.026 (80,42\%) & 2.229 (7,78\%) \\
-Regionale (Multi-Stato) & 23.745 & 7.700 (32,43\%) & 14.323 (60,32\%) & 1.722 (7,25\%) \\
-Locale (Singolo Stato) & 19.004 & 2.129 (11,20\%) & 12.901 (67,89\%) & 3.974 (20,91\%) \\
-\midrule
-\textbf{Totale Complessivo} & \textbf{104.537} & \textbf{20.165 (19,29\%)} & \textbf{75.339 (72,07\%)} & \textbf{9.033 (8,64\%)} \\
-\bottomrule
-\end{tabularx}
 \end{table}
 
 \keyinsight{Insight -- Dashboard 3}{%

@@ -65,49 +65,79 @@ Le tre visualizzazioni principali sono:
 
 \begin{itemize}
     \item \textbf{Mappa coropletica -- \textit{Visione globale delle non conformità alimentari}}: rappresenta il numero distinto di notifiche per Paese di origine tramite una scala cromatica continua, dal chiaro (1 notifica) allo scuro (1.478 notifiche per la Polonia), permettendo di individuare subito i principali focolai geografici e le aree meno esposte. Per evitare coordinate arbitrarie sulla mappa, il campo geografico è stato separato da quello testuale (tramite il campo \texttt{PaeseOrigine\_Geometria} su base cartografica OpenStreetMap) e lasciato vuoto per i casi di \textit{Origine sconosciuta}, che restano comunque inclusi nelle altre analisi.  
-    \item \textbf{Grafico a barre orizzontali raggruppate -- \textit{Barriera Doganale e Rischio Mercato per Paese d'Origine}} (fascia centrale destra): riporta nel sottotitolo il tasso medio di respingimento calcolato sull'intero archivio, pari al 10,6\% (1.255 carichi bloccati nello snapshot; $\approx 11\%$ sul CSV grezzo), e confronta per ciascun Paese le partite \textit{Bloccate in Dogana} (barre blu) con le rimanenti segnalazioni (barre arancioni, etichettate \textit{Distribuite a Scaffale}). Poiché quasi metà delle notifiche ha origine intra-UE/EFTA e non transita da alcuna dogana esterna, il tasso globale sottostima di metà l'efficacia della frontiera: restringendo il denominatore alle sole origini extra-UE, i respingimenti al confine salgono a circa il 21\%. Va inoltre precisato che la serie arancione aggrega tutte le notifiche non-frontaliere (\textit{allerta}, \textit{attenzione} e \textit{follow-up}), includendo anche partite fermate presso l'importatore, non ancora commercializzate o relative a mangimi e MOCA. Nel confronto tra i principali esportatori extra-UE, per India, Turchia ed Egitto prevalgono nettamente le segnalazioni post-frontiera, mentre fa eccezione il Brasile, unico tra i grandi partner extra-UE con più carichi intercettati al confine che notifiche sul mercato interno.
-    \item \textbf{Grafico a bolle -- \textit{Matrice del Rischio Paese: Volume vs Gravità delle Allerte}} (fascia inferiore, a tutta larghezza): mette in relazione quattro variabili per singolo Paese d'origine, disponendo il \textit{Totale Notifiche} sull'asse orizzontale e la \textit{\% Rischio Grave} sull'asse verticale, mentre la dimensione della bolla indica il numero di Stati UE coinvolti e il colore codifica la percentuale di allarmi gravi. La matrice dimostra che i Paesi con più notifiche non coincidono con quelli a maggiore percentuale di rischi gravi (si nota inoltre a 0\% il puntino residuo \texttt{-} dei $\approx 140$ record non associati nello snapshot):
-    \begin{itemize}
-        \item la Polonia è prima per volume ($\approx 1.480$ notifiche), ma presenta circa il 60\% di casi gravi, valore inferiore ai principali partner extra-UE e legato all'alta frequenza di controlli intra-UE, soprattutto sul pollame;
-        \item India ($\approx 83\%$ grave) e Turchia ($\approx 73\%$) sommano invece volumi elevati e alta pericolosità; a parità di fascia intermedia, Francia e Spagna ($\approx 76\%$--$78\%$ grave) superano per severità Cina e Germania ($\approx 60\%$--$63\%$);
-        \item tra i flussi minori emergono due estremi opposti: la Nigeria (oltre l'85\% di rischi gravi su volumi contenuti) e l'Ucraina ($\approx 23\%$ grave, legata soprattutto a non conformità lievi o procedurali).
-    \end{itemize}
+    \item \textbf{Grafico a barre orizzontali raggruppate -- \textit{Barriera Doganale e Rischio Mercato per Paese d'Origine}}: confronta i carichi \textit{Bloccati in Dogana} (respingimenti al
+        confine) con tutte le altre notifiche raccolte per esclusione nella serie \textit{Distribuite a Scaffale} (allerte, attenzione e follow-up, che includono anche partite non ancora giunte al
+        consumatore o di origine intra-UE). Il grafico è limitato ai primi 15 Paesi ordinati per respingimenti decrescenti, così da eliminare il rumore di fondo delle nazioni con casi sporadici e
+        mettere in evidenza dove le dogane intervengono di più. Il tasso medio globale di blocco riportato nel sottotitolo è pari al 10,6\% (1.255 carichi), un valore abbassato dal peso delle
+        notifiche intra-UE prive di dogana esterna (sulle sole importazioni extra-UE sale a circa il 21\%). Tra i principali esportatori extra-UE, per Turchia, India ed Egitto prevalgono nettamente
+        le segnalazioni post-frontiera, mentre fa eccezione il Brasile, unico grande partner con più carichi bloccati al confine che notifiche interne.
+    \item \textbf{Grafico a bolle -- \textit{Matrice del Rischio Paese: Volume vs Gravità delle Allerte}}: incrocia per ciascun Paese di origine il volume totale di notifiche (asse orizzontale),
+        la percentuale di casi a rischio \textit{Grave} sul totale del Paese (asse verticale e colore) e il numero di Stati UE raggiunti dalle partite segnalate (dimensione della bolla). L'uso della
+        percentuale consente un confronto equo tra grandi e piccoli esportatori e dimostra che volume e criticità non coincidono: la Polonia è prima per numero di notifiche ($\approx 1.480$) ma con
+        una gravità moderata ($\approx 60\%$), legata anche all'intensa attività di controllo intra-UE, mentre India ($\approx 83\%$) e Turchia ($\approx 73\%$) combinano alti volumi ed elevata
+        pericolosità. A parità di fascia intermedia, Francia e Spagna mostrano una gravità superiore rispetto a Cina e Germania, mentre tra i volumi ridotti emergono due estremi opposti: la Nigeria, 
+        con oltre l'85\% di rischi gravi su poche segnalazioni, e l'Ucraina ($\approx 23\%$), associata soprattutto a non conformità lievi o procedurali.
+  
 \end{itemize}
 
 \keyinsight{Insight -- Dashboard 2}{%
-Il 10,6\% di blocchi sul totale RASFF riflette il peso delle segnalazioni intra-UE prive di frontiera esterna: sulle sole importazioni extra-UE la dogana intercetta circa il 21\% dei casi. Tra i grandi partner extra-UE, per India, Turchia ed Egitto prevalgono le notifiche non-frontaliere, mentre il solo Brasile registra più respingimenti al confine; il primato volumetrico della Polonia ($\approx 60\%$ grave) ha severità inferiore a India ($\approx 83\%$) e Turchia ($\approx 73\%$).}
+Il 10,6\% di blocchi sul totale RASFF riflette il peso delle segnalazioni intra-UE prive di frontiera esterna: sulle sole importazioni extra-UE la dogana intercetta circa il 21\% dei casi. Tra i grandi partner extra-UE, per India, Turchia ed Egitto prevalgono le notifiche non frontaliere, mentre solo per il Brasile sono in maggioranza i respingimenti al confine; infine, la Polonia guida per volume ($\approx 60\%$ grave), ma con una gravità inferiore
+    rispetto a India ($\approx 83\%$) e Turchia ($\approx 73\%$).}
 
 % ============================================================================
 \section{Dashboard 3: Matrici Alimentari, Pericoli Chimici e Biologici}
 \label{sec:qlik_dash3}
 % ============================================================================
 
-La Dashboard~3 (Figura~\ref{fig:qlik_dash3}), approfondisce la natura tecnica delle non conformità registrate nel sistema RASFF; mette in relazione i singoli contaminanti responsabili delle allerte con le rispettive famiglie di pericolo, i mesi dell'anno e le categorie alimentari più esposte, offrendo un profilo completo delle vulnerabilità chimiche e microbiologiche lungo le diverse filiere.
+ La Dashboard~3 (Figura~\ref{fig:qlik_dash3}) approfondisce la natura tecnica delle non conformità registrate nel sistema RASFF. In un'unica schermata
+    mette in relazione i singoli contaminanti responsabili delle allerte con le rispettive famiglie di pericolo, l'andamento mensile lungo l'anno e le
+    categorie alimentari più esposte.
 
 \dashboardfig{qlik_matrici_alimentari.png}{Dashboard 3 Qlik Cloud: Matrici Alimentari, Pericoli Chimici e Biologici.}{fig:qlik_dash3}
 
 \subsection{Obiettivo e Utilità per l'Utente}
-L'obiettivo della Dashboard~3 è individuare quali sostanze contaminanti guidano il rischio alimentare in Europa, in quali periodi dell'anno emergono con maggiore frequenza e su quali categorie merceologiche si concentrano in modo ricorrente.
-
-Per l'utente, in particolare responsabili assicurazione qualità, laboratori di analisi e operatori dei piani HACCP, questa schermata costituisce uno strumento diretto di pianificazione dei controlli preventivi. L'incrocio tra contaminante specifico, stagionalità mensile e matrice alimentare consente infatti di calibrare i piani di campionamento nel corso dell'anno, distinguendo i periodi critici per i microrganismi patogeni da quelli più esposti a residui chimici o micotossine, e di concentrare le analisi sulle coppie filiera e pericolo statisticamente più frequenti. 
+L'obiettivo della Dashboard~3 è individuare quali sostanze contaminanti guidano il rischio alimentare in Europa, in quali periodi dell'anno emergono
+    con maggiore frequenza e su quali categorie merceologiche si concentrano in modo ricorrente.
+Per responsabili assicurazione qualità, laboratori di analisi e operatori dei piani HACCP, questa vista rappresenta uno strumento diretto per
+    pianificare i controlli preventivi: consente di calibrare i campionamenti lungo l'anno, distinguendo i mesi critici per i patogeni da quelli più
+    esposti a pesticidi o micotossine, e di concentrare le analisi sulle coppie filiera--pericolo statisticamente più frequenti.
 
 % Mediante i filtri superiori è inoltre possibile isolare un determinato Paese d'origine, livello di rischio o tipologia di notifica per profilare le criticità specifiche di una singola provenienza.
 
 \subsection{Struttura della Dashboard e Descrizione delle Visualizzazioni}
-La schermata è organizzata con una barra di filtraggio in alto e una griglia asimmetrica a due colonne sottostante: la colonna sinistra è interamente dedicata alla treemap dei contaminanti specifici, mentre la colonna destra impila verticalmente la serie stagionale mensile e la mappa di calore per categoria di prodotto. Anche in questa vista non figurano schede KPI separate, poiché i totali di riferimento sono riportati direttamente nei riquadri della treemap, nel sottotitolo della mappa di calore (11.788 notifiche complessive) e nella relativa scala cromatica (da 1 a 1.620 notifiche per singola cella). Nel dettaglio, la dashboard integra quattro componenti visivi:
+In testa alla schermata è presente una barra di filtri interattivi (\textit{Anno Notifica}, \textit{Livello di Rischio}, \textit{Tipologia Notifica} e
+    \textit{Paese d'Origine}) che permette di circoscrivere l'analisi a specifici periodi, classi procedurali o provenienze. Anche in questa vista non
+    figurano schede KPI autonome, poiché i volumi di riferimento sono già riportati nei riquadri della treemap e nel sottotitolo dinamico della mappa di
+    calore (11.788 notifiche complessive). Le tre visualizzazioni principali sono:
 
-\begin{itemize}
-    \item \textbf{Barra dei filtri interattivi} (fascia superiore): allinea su un'unica riga quattro riquadri di selezione, \textit{Anno Notifica}, \textit{Livello di Rischio}, \textit{Tipologia Notifica} e \textit{Paese d'Origine}, per filtrare dinamicamente le matrici di pericolo su finestre temporali, classi procedurali o origini specifiche.
-    \item \textbf{Treemap -- \textit{Top Contaminanti Specifici per Volume di Allerte}} (colonna sinistra, a tutta altezza): codifica la frequenza delle notifiche attraverso l'area di ciascun rettangolo e la \textit{Famiglia di Pericolo} (\texttt{CategoriaPericolo}) tramite il colore, isolando i primi 15 contaminanti specifici (riepilogati con i conteggi esatti in Tabella~\ref{tab:qlik_top15_contaminants}). \textit{Salmonella spp.} (quasi 2.900 casi) supera di oltre tre volte la seconda voce (\textit{Aflatossina B1}), seguita da \textit{Listeria monocytogenes}, dai pesticidi \textit{Ossido di etilene} (legato soprattutto all'ondata di richiami del 2020--2022) e \textit{Chlorpyrifos}, dalle altre micotossine e dai metalli pesanti (\textit{Cadmio}, \textit{Mercurio}, \textit{Piombo}). Nella treemap compare al 14\textsuperscript{o} posto anche il segnaposto \texttt{-} (140 notifiche), rimasto visibile nello snapshot esportato prima del filtro finale dello script.
-    \item \textbf{Grafico a linee multi-serie -- \textit{Stagionalità Mensile dei Pericoli Alimentari}} (colonna destra, riquadro superiore): rappresenta l'andamento del \textit{Totale Notifiche} lungo i dodici mesi dell'anno distinto per \textit{Famiglia di Pericolo}. Le curve evidenziano due picchi distinti nell'anno:
     \begin{itemize}
-        \item i \textit{Microrganismi patogeni}, primi in tutti i mesi, crescono sensibilmente tra la primavera e l'estate fino al picco autunnale di ottobre, seguendo le temperature più elevate e le fasi di macellazione e trasporto;
-        \item i \textit{Residui di pesticidi} e le \textit{Micotossine} toccano invece i valori massimi tra novembre e dicembre, in corrispondenza dei raccolti tardivi, delle importazioni ortofrutticole contro-stagione e delle condizioni umide di stoccaggio di semi, cereali e frutta secca; i \textit{Metalli pesanti} mantengono al contrario un profilo pressoché piatto lungo l'intero anno.
-    \end{itemize}
-    \item \textbf{Mappa di calore -- \textit{Mappa di Calore del Rischio per Categoria di Prodotto}} (colonna destra, riquadro inferiore): incrocia la \textit{Categoria Alimento} (\texttt{CategoriaProdotto}) sulle righe con la \textit{Famiglia di Pericolo} sulle colonne, usando una scala cromatica proporzionale al volume delle notifiche. Accostando la treemap alla mappa di calore emerge una netta corrispondenza tra prodotto e pericolo: \textit{Pollame e derivati} $\times$ \textit{Microrganismi patogeni} è la cella più frequente dell'intero sistema (1.620 notifiche, di cui 1.555 legate a \textit{Salmonella} e le restanti a \textit{Listeria} e \textit{Campylobacter}); \textit{Frutta e verdura} concentrano i residui di pesticidi; \textit{Frutta secca e semi} le micotossine; mentre nei MOCA prevalgono le \textit{Ammine arom.\ primarie}.
-\end{itemize}
+        \item \textbf{Treemap -- \textit{Top Contaminanti Specifici per Volume di Allerte}}: mostra i primi 15 contaminanti specifici tramite rettangoli
+        proporzionali al numero distinto di notifiche e colorati per famiglia di pericolo (riepilogati in dettaglio in
+        Tabella~\ref{tab:qlik_top15_contaminants}). Per evitare di frammentare il dato tra diciture e ceppi differenti dello stesso patogeno (come
+        \textit{Salmonella enteritidis} o \textit{Salmonella infantis}), tutte le varianti sono state accorpate sotto l'unica voce \textit{Salmonella
+        spp.} e assegnate esplicitamente al colore della famiglia \textit{Microrganismi patogeni}. Dopo questa unificazione, \textit{Salmonella spp.}
+        (2.893 casi) supera di oltre tre volte la seconda voce (\textit{Aflatossina B1}, 828), seguita da \textit{Listeria monocytogenes}, dai pesticidi
+        \textit{Ossido di etilene} e \textit{Chlorpyrifos}, dalle altre micotossine e dai metalli pesanti (\textit{Cadmio}, \textit{Mercurio},
+        \textit{Piombo}); al 14\textsuperscript{o} posto compare la voce residua \texttt{-} (140 casi non classificati nello snapshot esportato).
 
-\begin{table}[htbp]
+        \item \textbf{Grafico a linee multi-serie -- \textit{Stagionalità Mensile dei Pericoli Alimentari}}: traccia l'andamento delle notifiche distinte
+        per famiglia di pericolo aggregando i dati sul solo mese dell'anno (escludendo l'anno), così da isolare la stagionalità ciclica rispetto al trend
+        storico pluriennale e focalizzandosi sulle famiglie più frequenti per mantenere leggibili le curve. I \textit{Microrganismi patogeni} restano
+        primi in tutti i mesi e crescono dalla primavera fino al picco di ottobre, in linea con le temperature più elevate e le fasi di macellazione e
+        trasporto; al contrario, \textit{Residui di pesticidi} e \textit{Micotossine} toccano i valori massimi tra novembre e dicembre, in corrispondenza
+        dei raccolti tardivi, delle importazioni contro-stagione e dello stoccaggio umido di semi, cereali e frutta secca, mentre i \textit{Metalli
+        pesanti} mantengono un profilo pressoché piatto lungo l'intero anno.
+
+        \item \textbf{Mappa di calore -- \textit{Mappa di Calore del Rischio per Categoria di Prodotto}}: incrocia le prime 15 categorie alimentari
+        (righe) con le prime 8 famiglie di pericolo (colonne), entrambe ordinate per volume decrescente di notifiche distinte in modo da concentrare i
+        focolai principali nell'angolo in alto a sinistra. Lavorando in coppia con la treemap --- che chiarisce quale contaminante specifico sia
+        responsabile dell'allerta --- la matrice evidenzia corrispondenze nette tra filiera e pericolo: \textit{Pollame e derivati} $\times$
+        \textit{Microrganismi patogeni} è la cella più critica dell'intero sistema (1.620 notifiche, in larga parte legate a \textit{Salmonella spp.}),
+        \textit{Frutta e verdura} concentrano i residui di pesticidi, \textit{Frutta secca e semi} le micotossine, mentre nei MOCA prevalgono le
+        \textit{Ammine arom.\ primarie}.
+    \end{itemize}
+
+\begin{table}[H]
 \centering
 \caption{Primi 15 contaminanti specifici per volume di allerte nella treemap della Dashboard~3 (Qlik Cloud).}
 \label{tab:qlik_top15_contaminants}
@@ -128,14 +158,17 @@ La schermata è organizzata con una barra di filtraggio in alto e una griglia as
 11 & Alcaloidi pirrolizidinici & Tossine naturali & 172 \\
 12 & \textit{Escherichia coli} (STEC) & Microrganismi patogeni & 162 \\
 13 & Acetamiprid & Residui di pesticidi & 161 \\
-14 & \texttt{-} (non classificato nel sorgente) & Non classificato & 140 \\
+14 & \textit{Non specificato} (\texttt{-}) & Non classificato & 140 \\
 15 & Ammine arom.\ primarie & Migrazione sostanze & 130 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \keyinsight{Insight -- Dashboard 3}{%
-Il rischio si concentra su coppie fisse tra filiera e contaminante (pollame e microrganismi patogeni in testa con 1.620 notifiche, in larga parte \textit{Salmonella spp.}) con picchi stagionali separati: primavera--ottobre per i batteri patogeni, novembre--dicembre per pesticidi e micotossine.}
+Il rischio si concentra su coppie ricorrenti tra filiera e pericolo (pollame e microrganismi patogeni in testa con 1.620 notifiche, in larga parte \textit{Salmonella spp.}) con picchi stagionali separati: primavera--ottobre per i patogeni, novembre--dicembre per pesticidi e micotossine.}
+
+
+
 
 % ============================================================================
 \section{Dashboard 4: Tracciabilità, Rete di Distribuzione e Strategia di Azione}
